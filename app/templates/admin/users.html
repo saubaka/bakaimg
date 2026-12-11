@@ -1,10 +1,9 @@
 {% extends "layouts/admin.html" %}
-{% from "components/macros.html" import empty_art %}
 {% block title %}{{ system_name }}｜后台｜用户{% endblock %}
 {% block admin_title %}用户与账号{% endblock %}
 {% block admin_content %}
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">全部用户</h2></div>
+    <h2 class="ba-heading">全部用户</h2>
     <form class="search-form" method="get"><input class="ba-input" aria-label="搜索" name="q" value="{{ query }}" placeholder="搜索用户名、邮箱或显示名"><button class="ba-button ba-button--soft" type="submit">搜索</button></form>
     {% if users %}
       <table class="ba-table table-cards">
@@ -21,7 +20,7 @@
         </tbody>
       </table>
     {% else %}
-      <div class="ba-empty">{{ empty_art() }}<p>没有找到账号。</p></div>
+      <div class="ba-empty"><p>没有找到账号。</p></div>
     {% endif %}
   </section>
 {% endblock %}

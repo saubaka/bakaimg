@@ -251,11 +251,14 @@
   let refreshDesktopIndicator = () => {};
   let syncDesktopIndicator = () => {};
   if (navigationLinks) {
-    // 侧栏的色块只表示“现在在哪一页”：换页时用弹簧滑到新位置，悬停只让图标自己动。
+    // 侧栏的浅蓝胶囊表示当前页；悬停滑块（.nav-hover-indicator）跟着鼠标在非当前项之间轻柔滑行。
+    const hoverIndicator = document.createElement("span");
+    hoverIndicator.className = "nav-hover-indicator";
+    hoverIndicator.setAttribute("aria-hidden", "true");
     const indicator = document.createElement("span");
     indicator.className = "nav-indicator";
     indicator.setAttribute("aria-hidden", "true");
-    navigationLinks.prepend(indicator);
+    navigationLinks.prepend(hoverIndicator, indicator);
     const currentLink = () => navigationLinks.querySelector("a.is-current");
     const moveIndicator = (link) => {
       indicator.classList.toggle("is-hidden", !link);
@@ -265,8 +268,45 @@
       indicator.style.height = `${linkRect.height}px`;
       indicator.style.transform = `translate3d(${link.offsetLeft}px,${link.offsetTop}px,0)`;
     };
-    refreshDesktopIndicator = () => moveIndicator(currentLink());
-    syncDesktopIndicator = () => moveIndicator(currentLink());
+    let hoveredNavLink = null;
+    const moveHover = (link, jump) => {
+      if (!link || link.classList.contains("is-current") || !link.offsetHeight) {
+        hoverIndicator.classList.remove("is-on");
+        hoveredNavLink = null;
+        return;
+      }
+      const linkRect = link.getBoundingClientRect();
+      if (jump || motionIsReduced()) hoverIndicator.classList.add("is-jump");
+      hoverIndicator.style.width = `${linkRect.width}px`;
+      hoverIndicator.style.height = `${linkRect.height}px`;
+      hoverIndicator.style.translate = `${link.offsetLeft}px ${link.offsetTop}px`;
+      if (jump || motionIsReduced()) {
+        void hoverIndicator.offsetWidth;
+        hoverIndicator.classList.remove("is-jump");
+      }
+      hoverIndicator.classList.add("is-on");
+      hoveredNavLink = link;
+    };
+    listen(navigationLinks, "pointerover", (event) => {
+      const targetLink = event.target.closest?.("a");
+      if (!targetLink || !navigationLinks.contains(targetLink) || targetLink === hoveredNavLink) return;
+      moveHover(targetLink, !hoverIndicator.classList.contains("is-on"));
+    }, { passive: true });
+    listen(navigationLinks, "pointerleave", () => {
+      hoverIndicator.classList.remove("is-on");
+      hoveredNavLink = null;
+    }, { passive: true });
+    refreshDesktopIndicator = () => {
+      moveIndicator(currentLink());
+      if (hoveredNavLink) moveHover(hoveredNavLink, true);
+    };
+    syncDesktopIndicator = () => {
+      moveIndicator(currentLink());
+      if (hoveredNavLink?.classList.contains("is-current")) {
+        hoverIndicator.classList.remove("is-on");
+        hoveredNavLink = null;
+      }
+    };
     scheduleFrame(() => {
       indicator.style.transition = "none";
       moveIndicator(currentLink());
@@ -341,6 +381,7 @@
   };
 
   const adminMenuGroups = [...document.querySelectorAll("[data-admin-menu-group]")];
+  let syncAdminMenu = () => {};
   if (adminNavigation && adminMenuGroups.length) {
     adminNavigation.dataset.heightAccordion = "true";
     let storedMenuKey = "";
@@ -360,6 +401,11 @@
       }
     };
     setAdminMenuGroup(initialGroup, false);
+    // 局部换页后，包含当前项的分组用同样的动画展开，其余收起。
+    syncAdminMenu = () => {
+      const group = adminMenuGroups.find((item) => item.querySelector(".is-current"));
+      if (group && !group.classList.contains("is-open")) setAdminMenuGroup(group, false);
+    };
     scheduleFrame(() => scheduleFrame(() => { adminNavigation.dataset.accordionReady = "true"; }));
     adminMenuGroups.forEach((group) => {
       listen(group.querySelector(":scope > [data-admin-menu-toggle]"), "click", () => {
@@ -549,13 +595,16 @@
     ui.navigation.destroy = () => {
       clearScheduled(); resize?.disconnect(); resetTransient();
       bound.forEach(({target,name,callback,options}) => target.removeEventListener(name,callback,options)); bound.clear();
-      navigationLinks?.querySelector('.nav-indicator')?.remove(); initialized = false;
+      navigationLinks?.querySelector('.nav-indicator')?.remove();
+      navigationLinks?.querySelector('.nav-hover-indicator')?.remove(); initialized = false;
     };
     ui.navigation.status = () => ({ drawer: mobileDrawerState, timers: timers.size, frames: frames.size,
       singleNavigationPending, routeNavigationPending });
     ui.navigation.beginPageLeave = beginPageLeave;
     // 常驻菜单：局部换页后只同步“当前项”，让色块滑过去；点中的菜单项图标蹦一下。
     ui.navigation.syncCurrent = () => { moveMobileNavIndicator(currentMobileNavItem()); syncDesktopIndicator(); };
+    ui.navigation.syncAdminMenu = () => syncAdminMenu();
+    ui.navigation.closeAdminDrawer = closeAdminDrawer;
     ui.navigation.hop = (node) => {
       if (!node || motionIsReduced()) return;
       node.classList.remove("is-hopping"); void node.offsetWidth; node.classList.add("is-hopping");

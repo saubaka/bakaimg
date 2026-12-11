@@ -3,14 +3,17 @@
 {% block title %}{{ system_name }}｜后台｜图片统计{% endblock %}
 {% block admin_title %}图片统计{% endblock %}
 {% block admin_content %}
-  <section class="metric-grid storage-metrics">
-    {{ stat('图片记录', image_count, '包含回收站', 'image') }}
-    {{ stat('清理后原图', format_bytes(original_bytes), '本地随机路径', 'database') }}
-    {{ stat('图片变体', format_bytes(variant_bytes), '当前为WebP缩略图', 'album') }}
-    {{ stat('需关注', trashed_count + quarantined_count, '回收站 ' ~ trashed_count ~ ' · 隔离 ' ~ quarantined_count, 'alert', 'peach' if (trashed_count + quarantined_count) else '') }}
+  <section class="admin-figures storage-metrics">
+    <div class="figures">
+      {{ stat('图片记录', image_count) }}
+      {{ stat('原图', format_bytes(original_bytes)) }}
+      {{ stat('缩略图', format_bytes(variant_bytes)) }}
+      {{ stat('回收站', trashed_count) }}
+      {{ stat('已隔离', quarantined_count, tone='alert' if quarantined_count else '') }}
+    </div>
   </section>
   <section class="ba-panel storage-users">
-    <div class="section-heading"><h2 class="ba-heading">账号使用情况</h2></div>
+    <h2 class="ba-heading">账号用量</h2>
     {% if usage_rows %}
       <table class="ba-table table-cards">
         <thead><tr><th>账号</th><th>用量</th><th><span class="sr-only">操作</span></th></tr></thead>
@@ -24,6 +27,6 @@
           {% endfor %}
         </tbody>
       </table>
-    {% else %}<p class="ba-lead">还没有账号。</p>{% endif %}
+    {% else %}<p class="ba-empty">还没有账号。</p>{% endif %}
   </section>
 {% endblock %}

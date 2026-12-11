@@ -1,10 +1,9 @@
 {% extends "layouts/admin.html" %}
-{% from "components/macros.html" import empty_art %}
 {% block title %}{{ system_name }}｜后台｜应用钥匙管理{% endblock %}
 {% block admin_title %}应用钥匙管理{% endblock %}
 {% block admin_content %}
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">全站钥匙</h2><span class="ba-badge">完整内容只显示一次</span></div>
+    <div class="section-heading"><h2 class="ba-heading">全站钥匙</h2></div>
     <form class="search-form search-form--filters" method="get"><input class="ba-input" aria-label="搜索" name="q" value="{{ query }}" placeholder="搜索名称、前缀或用户名"><span class="u-select"><select class="ba-input" aria-label="状态" name="status"><option value="all" {{ 'selected' if status == 'all' }}>全部状态</option><option value="active" {{ 'selected' if status == 'active' }}>有效</option><option value="revoked" {{ 'selected' if status == 'revoked' }}>已撤销</option><option value="expired" {{ 'selected' if status == 'expired' }}>已过期</option></select></span><button class="ba-button ba-button--soft">筛选</button></form>
     {% if tokens %}
       <table class="ba-table table-cards">
@@ -19,6 +18,6 @@
           {% endfor %}
         </tbody>
       </table>
-    {% else %}<div class="ba-empty">{{ empty_art() }}<p>当前筛选条件下没有应用钥匙。</p></div>{% endif %}
+    {% else %}<div class="ba-empty"><p>没有符合条件的钥匙。</p></div>{% endif %}
   </section>
 {% endblock %}

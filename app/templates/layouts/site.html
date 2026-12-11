@@ -6,7 +6,6 @@
   <header class="site-header" data-capsule-nav>
     <nav class="site-nav" aria-label="主导航">
       <a class="site-brand" href="{{ url_for('public.home') }}" data-single-navigation>
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
         <span><strong>{{ site_name }}</strong><small>{{ system_name_en }}</small></span>
       </a>
       <div class="site-nav__links" data-single-navigation>
@@ -28,6 +27,7 @@
               <span class="safe-media__fallback">{% if current_user.is_authenticated %}{{ (gateway_identity.display_name if gateway_identity else current_user.display_name)[:1] }}{% else %}{{ icon('person') }}{% endif %}</span>
               {% if current_user.is_authenticated and gateway_identity and gateway_identity.avatar_url %}<img src="{{ url_for('gateway.avatar') }}" alt="" data-fallback-image>{% endif %}
             </span>
+            <span class="identity-menu__name">{% if current_user.is_authenticated %}{{ gateway_identity.display_name if gateway_identity else current_user.display_name }}{% else %}登录{% endif %}</span>
           </button>
           <div class="identity-menu__panel" role="menu" data-identity-menu-panel>
             {% if current_user.is_authenticated %}
@@ -39,7 +39,6 @@
             {% endif %}
           </div>
         </div>
-        <button class="nav-menu-button" type="button" data-mobile-drawer aria-controls="mobile-drawer" aria-expanded="false" aria-label="打开更多菜单">{{ icon('menu') }}</button>
       </div>
     </nav>
   </header>
@@ -85,14 +84,14 @@
         <div><strong>{{ gateway_identity.display_name if gateway_identity else current_user.display_name }}</strong><small>@{{ gateway_identity.preferred_username if gateway_identity else current_user.username }}</small></div>
         <div class="drawer-account__actions">{% if current_user.has_permission('api.tokens.manage') %}<a class="ba-button ba-button--soft u-compact" href="{{ url_for('auth.api_tokens') }}">应用钥匙</a>{% endif %}{% if current_user.has_permission('admin.access') %}<a class="ba-button ba-button--soft u-compact" data-shell-skip href="{{ url_for('admin.dashboard') }}">管理后台</a>{% endif %}<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ba-button ba-button--soft u-compact" type="submit">退出登录</button></form></div>
       {% else %}
-        <span class="ba-avatar">{{ icon('person') }}</span><div><strong>登录后继续</strong><small>收藏、上传和管理图片</small></div><div class="drawer-account__actions"><a class="ba-button u-compact" href="{{ url_for('auth.login', next=gateway_login_next) }}">登录</a></div>
+        <div class="drawer-account__actions"><a class="ba-button u-compact" href="{{ url_for('auth.login', next=gateway_login_next) }}">登录</a></div>
       {% endif %}
     </section>
   </aside>
 
   <main id="main-content">{% block content %}{% endblock %}</main>
   <footer class="site-footer">
-    <div><strong>{{ site_name }}</strong><p>{{ site_tagline }}</p></div>
-    <span><a href="{{ url_for('public.terms') }}">服务政策</a> · <a href="{{ url_for('public.privacy') }}">隐私条款</a> · v{{ app_version }}</span>
+    <strong>{{ site_name }}</strong>
+    <span><a href="https://github.com/saubaka/bakaimg" target="_blank" rel="noopener noreferrer" data-shell-skip>开源仓库</a> · <a href="{{ url_for('public.terms') }}">服务政策</a> · <a href="{{ url_for('public.privacy') }}">隐私条款</a></span>
   </footer>
 {% endblock %}

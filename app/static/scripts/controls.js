@@ -36,9 +36,10 @@
       } else {
         try {
           if (!record.animation) {
-            record.animation = panel.animate([{ opacity: 0, transform: 'translateY(-6px)' },
-              { opacity: 1, transform: 'translateY(0)' }],
-            { duration: 240, easing: 'cubic-bezier(.2,.78,.22,1)', fill: 'both' });
+            record.animation = panel.animate(
+              [{ opacity: 0, transform: 'translateY(-6px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+              { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'both' },
+            );
             record.animation.pause(); record.animation.currentTime = 0;
           }
           record.animation.updatePlaybackRate(open ? 1 : -1); record.animation.play();
@@ -58,7 +59,7 @@
     }, { signal: own.signal }));
     menu.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); setOpen(false); trigger.focus(); return; }
-      if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault(); setOpen(true);
       const current = Math.max(0, options.indexOf(document.activeElement));
       const next = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1
@@ -70,7 +71,7 @@
     const r = records.get(menu); if (!r) return;
     r.version++; r.animation?.cancel(); r.own.abort();
     r.panel.hidden = true; r.panel.inert = false; delete r.panel.dataset.controlPanel;
-    menu.classList.remove('is-open'); r.trigger.setAttribute('aria-expanded','false');
+    menu.classList.remove('is-open'); r.trigger.setAttribute('aria-expanded', 'false');
     if (menu.classList.contains('visibility-control')) {
       menu.classList.remove('is-enhanced'); const value = menu.querySelector('select');
       value?.removeAttribute('aria-hidden'); value?.removeAttribute('tabindex');
@@ -84,7 +85,6 @@
   document.addEventListener('pointerdown', event => {
     mounted.forEach(menu => { if (!menu.contains(event.target)) records.get(menu).setOpen(false); });
   }, { signal: listeners.signal });
-  // 按钮的按下效果由设计系统的 :active 样式负责，这里不再记录按下状态。
   const clearPress = () => {};
   const mutation = new MutationObserver(entries => {
     [...mounted].forEach(menu => { if (!menu.isConnected) release(menu); });
@@ -99,7 +99,7 @@
     });
   };
   const preferences = new MutationObserver(syncPreferences);
-  preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion','data-performance'] });
+  preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-performance'] });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', syncPreferences, { signal: listeners.signal });
   window.addEventListener('pagehide', () => {
     clearPress(); mutation.disconnect(); preferences.disconnect();
@@ -108,7 +108,7 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted) {
       prepare(); mutation.observe(document.body, { childList: true, subtree: true });
-      preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion','data-performance'] });
+      preferences.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', 'data-performance'] });
     }
   }, { signal: listeners.signal });
   ui.controls = { prepare, destroy() { listeners.abort(); mutation.disconnect(); preferences.disconnect(); [...mounted].forEach(release); clearPress(); } };

@@ -1,11 +1,11 @@
 {% extends "layouts/site.html" %}
-{% from 'components/media.html' import picture, visibility %}
-{% from 'components/macros.html' import empty_art, icon %}
+{% from 'components/media.html' import picture %}
+{% from 'components/macros.html' import icon %}
 {% block title %}{{ site_name }}｜我的相册{% endblock %}
 {% block content %}
   <div class="page-shell image-library">
     <header class="page-head" data-reveal>
-      <div><h1 class="ba-title">相册</h1><p class="page-head__meta">{{ albums|length }} 本 · 删除相册时，里面的图片仍会保留</p></div>
+      <h1 class="ba-title">相册 <span class="page-head__count">{{ albums|length }} 本</span></h1>
       <a class="ba-button albums-hero__create" href="{{ url_for('images.create_album') }}">新建相册</a>
     </header>
     <section class="tile-grid">
@@ -15,10 +15,10 @@
             {% if album.cover_image %}{{ picture(album.cover_image, href=url_for('images.edit_album', public_id=album.public_id)) }}{% else %}<a href="{{ url_for('images.edit_album', public_id=album.public_id) }}" aria-label="{{ album.title }}">{{ icon('album') }}</a>{% endif %}
           </div>
           <div class="tile__body"><strong>{{ album.title }}</strong><span class="tile__meta">{{ {'private': '仅自己', 'unlisted': '通过链接', 'public': '公开'}[album.visibility] }} · {{ album.items|length }} 张</span>{% if album.description %}<span class="tile__meta">{{ album.description }}</span>{% endif %}</div>
-          <div class="tile__actions"><a class="ba-button ba-button--soft u-compact" href="{{ url_for('public.album_detail', public_id=album.public_id) }}">查看</a><a class="ba-button u-compact" href="{{ url_for('images.edit_album', public_id=album.public_id) }}">编辑相册</a></div>
+          <div class="tile__actions"><a class="ba-button ba-button--soft u-compact" href="{{ url_for('public.album_detail', public_id=album.public_id) }}">查看</a><a class="ba-button u-compact" href="{{ url_for('images.edit_album', public_id=album.public_id) }}">编辑</a></div>
         </article>
       {% else %}
-        <div class="ba-empty">{{ empty_art() }}<p>还没有相册，选几张图片，整理成属于你的相册。</p><a class="ba-button" href="{{ url_for('images.create_album') }}">创建第一个相册</a></div>
+        <div class="ba-empty"><p>还没有相册。</p><a class="ba-button" href="{{ url_for('images.create_album') }}">新建相册</a></div>
       {% endfor %}
     </section>
   </div>

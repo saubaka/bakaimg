@@ -1,26 +1,38 @@
-"""Whether the site still has to be initialised (no account exists yet)."""
+"""The first-run guard: until a superadministrator exists, every page leads to the setup screen."""
 
 from __future__ import annotations
+
+import time
 
 from flask import current_app
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
-from app.models import User
+
+_CACHE_SECONDS = 5
+_cache: dict[str, tuple[float, bool]] = {}
 
 
 def setup_needed() -> bool:
-    """True until the first account exists; set ``SETUP_REQUIRED = False`` to skip the wizard."""
+    """True while no active superadministrator exists; SETUP_REQUIRED=False skips the guard."""
     if not current_app.config.get("SETUP_REQUIRED", True):
         return False
-    if current_app.extensions.get("setup_complete"):
-        return False
+    from app.services.admin_bootstrap import setup_required
+
+    key = current_app.instance_path
+    cached = _cache.get(key)
+    now = time.monotonic()
+    if cached and now - cached[0] < _CACHE_SECONDS:
+        return cached[1]
     try:
-        total = db.session.scalar(db.select(db.func.count(User.id)))
+        needed = bool(setup_required())
     except SQLAlchemyError:
         db.session.rollback()
         return False
-    if total:
-        current_app.extensions["setup_complete"] = True
-        return False
-    return True
+    _cache[key] = (now, needed)
+    return needed
+
+
+def forget_setup_state() -> None:
+    """Drop the cached answer right after the state changes."""
+    _cache.pop(current_app.instance_path, None)

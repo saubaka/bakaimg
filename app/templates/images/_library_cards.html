@@ -1,5 +1,4 @@
-{% from 'components/media.html' import picture, visibility %}
-{% from 'components/macros.html' import empty_art %}
+{% from 'components/media.html' import picture %}
 {% for image in images %}
   <article class="tile image-tile" data-library-item data-reveal>
     {{ picture(image, href=url_for('images.detail', public_id=image.public_id), class_name='image-preview') }}
@@ -9,5 +8,5 @@
     {% endif %}
   </article>
 {% else %}
-  {% if page == 1 %}<div class="ba-empty">{{ empty_art() }}<p>{{ '回收站很干净，删除的图片会在这里等待恢复或永久清理。' if status == 'trashed' else ('没有已隐藏的图片，被隐藏的图片会显示在这里。' if status == 'quarantined' else '这里还没有图片，上传第一张图片，开始整理自己的图库。') }}</p>{% if status == 'active' %}<a class="ba-button" href="{{ url_for('images.upload') }}">上传第一张</a>{% endif %}</div>{% endif %}
+  {% if page == 1 %}<div class="ba-empty"><p>{{ '回收站是空的。' if status == 'trashed' else ('没有已隐藏的图片。' if status == 'quarantined' else '还没有图片。') }}</p>{% if status == 'active' %}<a class="ba-button" href="{{ url_for('images.upload') }}">上传第一张</a>{% endif %}</div>{% endif %}
 {% endfor %}

@@ -3,8 +3,10 @@
 {% block content %}
   <div class="page-shell auth-shell">
     <section class="ba-panel auth-card auth-card--wide" data-reveal>
-      <h1 class="ba-title">创建第一位管理员</h1>
-      <p class="ba-lead">这个入口只允许从本机打开，并且只能使用一次。密码至少12位，需要包含字母和数字。</p>
+      <header class="auth-card__heading">
+        <span class="auth-product">{{ site_name }}</span>
+        <h1 class="ba-title">创建第一位管理员</h1>
+      </header>
       <form class="soft-form form-grid" method="post">
         {{ form.hidden_tag() }}
         <label class="ba-field">{{ form.username.label }}{{ form.username(autocomplete="username") }}</label>
@@ -15,7 +17,6 @@
         {% for field in form if field.errors %}{% for error in field.errors %}<small class="ba-field__error form-span">{{ error }}</small>{% endfor %}{% endfor %}
         <div class="form-span">{{ form.submit(class="ba-button u-full") }}</div>
       </form>
-      <p class="security-note ba-lead">创建完成后可以直接登录，恢复入口会立即失效。</p>
     </section>
   </div>
 {% endblock %}

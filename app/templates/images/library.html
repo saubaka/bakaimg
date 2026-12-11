@@ -4,17 +4,14 @@
 {% block content %}
   <div class="page-shell image-library">
     <header class="page-head" data-reveal>
-      <div>
-        <h1 class="ba-title">图库</h1>
-        <p class="page-head__meta">查看图片，继续整理</p>
-      </div>
-      <div class="page-head__actions"><a class="ba-button ba-button--soft" href="{{ url_for('images.albums') }}">管理相册</a><a class="ba-button" href="{{ url_for('images.upload') }}">上传图片</a></div>
+      <h1 class="ba-title">图库</h1>
+      <div class="page-head__actions"><a class="ba-button ba-button--soft" href="{{ url_for('images.albums') }}">相册</a><a class="ba-button" href="{{ url_for('images.upload') }}">上传图片</a></div>
     </header>
-    <div class="library-live-stats" aria-label="图库统计">
-      {{ stat('图片总数', used_count, '张', 'image', key='total') }}
-      {{ stat('已用容量', format_bytes(used_bytes), '当前', 'database', key='bytes') }}
-      {{ stat('使用中', status_counts.active, '张', 'check', key='active') }}
-      {{ stat('回收站', status_counts.trashed, '张', 'trash', key='trashed') }}
+    <div class="figures figures--compact library-live-stats" aria-label="图库统计">
+      {{ stat('图片', used_count, key='total') }}
+      {{ stat('已用', format_bytes(used_bytes), key='bytes') }}
+      {{ stat('使用中', status_counts.active, key='active') }}
+      {{ stat('回收站', status_counts.trashed, key='trashed') }}
     </div>
     <nav class="ba-tabs library-tabs is-index-{{ {'active': 0, 'quarantined': 1, 'trashed': 2}.get(status, 0) }}" aria-label="图片状态" data-library-tabs>
       <span class="ba-tabs__indicator" aria-hidden="true" data-library-tab-indicator></span>
@@ -23,12 +20,12 @@
       <a class="ba-tabs__option {{ 'is-current is-active' if status == 'trashed' }}" href="{{ url_for('images.library', status='trashed') }}" data-library-filter="trashed" data-no-transition>回收站</a>
     </nav>
     <div class="library-results" data-library-results aria-live="polite" aria-busy="false">
-      <div class="library-filter-loader" hidden data-library-filter-loader><div class="ba-loader" role="status" aria-label="正在读取图片"><i></i><i></i><i></i></div><small>正在读取图片…</small></div>
-      <div class="library-error" hidden data-library-error role="alert"><span>暂时没能读取图片，已有内容仍保留。</span><button class="ba-button ba-button--soft u-compact" type="button" data-library-retry>重新读取</button></div>
+      <div class="library-filter-loader" hidden data-library-filter-loader><div class="ba-loader" role="status" aria-label="正在读取图片"><i></i><i></i><i></i></div></div>
+      <div class="library-error" hidden data-library-error role="alert"><span>读取失败。</span><button class="ba-button ba-button--soft u-compact" type="button" data-library-retry>重试</button></div>
       <section class="tile-grid image-grid" data-library-grid>{% include "images/_library_cards.html" %}</section>
       <div class="library-more" data-library-more-shell {% if not has_more %}hidden{% endif %}>
         <a class="library-more__button ba-button ba-button--soft" href="{{ url_for('images.library', status=status, page=next_page) }}" data-library-more data-no-transition>
-          <span data-library-more-label>继续加载</span>
+          <span data-library-more-label>加载更多</span>
         </a>
       </div>
     </div>

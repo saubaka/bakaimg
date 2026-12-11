@@ -4,6 +4,7 @@ from flask_wtf import FlaskForm
 from flask_wtf.file import MultipleFileField
 from wtforms import (
     BooleanField,
+    HiddenField,
     IntegerField,
     PasswordField,
     RadioField,
@@ -285,44 +286,44 @@ class ApiTokenForm(StyledForm):
     submit = SubmitField("创建钥匙")
 
 
-class SetupForm(StyledForm):
-    site_name = StringField(
-        "站点名称",
-        default="baka图床",
-        validators=[DataRequired(message="请填写站点名称。"), Length(max=40)],
-    )
-    admin_path = StringField(
-        "后台路径",
+class SuperadminSetupForm(StyledForm):
+    # Every message is written in Chinese and mirrored word for word by
+    # app/static/scripts/setup.js, which checks the same rules before submitting.
+    username = StringField(
+        "管理员用户名",
         validators=[
-            DataRequired(message="请填写后台路径。"),
-            Length(min=3, max=32, message="后台路径需要 3 到 32 个字符。"),
-            Regexp(
-                r"^[a-z0-9][a-z0-9-]*$",
-                message="只能使用小写字母、数字和短横线，并且以字母或数字开头。",
-            ),
+            DataRequired(message="请填写管理员用户名。"),
+            Length(min=3, max=50, message="用户名需要 3 到 50 个字符。"),
         ],
     )
     display_name = StringField(
-        "显示名称", validators=[DataRequired(message="请填写显示名称。"), Length(max=80)]
-    )
-    username = StringField(
-        "管理员用户名", validators=[DataRequired(message="请填写用户名。"), Length(min=3, max=50)]
-    )
-    email = StringField(
-        "管理员邮箱", validators=[DataRequired(message="请填写邮箱。"), Length(max=254)]
+        "显示名称",
+        validators=[
+            DataRequired(message="请填写显示名称。"),
+            Length(min=1, max=80, message="显示名称最多 80 个字符。"),
+        ],
     )
     password = PasswordField(
         "管理员密码",
         validators=[
-            DataRequired(message="请设置密码。"),
-            Length(min=12, max=256, message="密码需要 12 到 256 个字符。"),
+            DataRequired(message="请设置管理员密码。"),
+            Length(min=14, max=256, message="密码需要 14 到 256 个字符。"),
         ],
     )
-    confirm_password = PasswordField(
-        "再输入一遍密码",
+    password_confirm = PasswordField(
+        "再次输入密码",
         validators=[
             DataRequired(message="请再输入一遍密码。"),
             EqualTo("password", message="两次输入的密码不一致。"),
         ],
     )
-    submit = SubmitField("完成初始化")
+    setup_code = PasswordField(
+        "一次性初始化口令",
+        validators=[Optional(), Length(max=128, message="口令太长了。")],
+    )
+    human_nonce = HiddenField("验证码标识", validators=[Optional()])
+    human_answer = StringField(
+        "图中字符",
+        validators=[Optional(), Length(min=4, max=4, message="请输入图中的 4 个字符。")],
+    )
+    submit = SubmitField("创建管理员并进入后台")

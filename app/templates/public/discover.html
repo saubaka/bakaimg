@@ -1,11 +1,11 @@
 {% extends "layouts/site.html" %}
 {% from 'components/media.html' import picture %}
-{% from 'components/macros.html' import empty_art, icon %}
+{% from 'components/macros.html' import icon %}
 {% block title %}{{ site_name }}｜发现{% endblock %}
 {% block content %}
   <div class="page-shell discover-page">
     <header class="page-head" data-reveal>
-      <div><h1 class="ba-title">发现</h1><p class="page-head__meta">公开的图片和相册</p></div>
+      <h1 class="ba-title">发现</h1>
       <form class="discover-search" method="get">
         <label><span class="sr-only">搜索公开内容</span><input class="ba-input" name="q" value="{{ query }}" placeholder="搜索标题、作者或描述"></label>
         <div class="discover-menu" data-discover-menu>
@@ -14,17 +14,17 @@
             <span data-discover-menu-label>{{ '大家常看' if sort == 'popular' else '最新分享' }}</span>
           </button>
           <div class="discover-menu__panel" role="menu" hidden data-discover-menu-panel>
-            <button type="button" role="menuitemradio" aria-checked="{{ 'true' if sort == 'newest' else 'false' }}" data-discover-menu-option="newest"><span>最新分享</span><small>先看最近发布的内容</small></button>
-            <button type="button" role="menuitemradio" aria-checked="{{ 'true' if sort == 'popular' else 'false' }}" data-discover-menu-option="popular"><span>大家常看</span><small>先看浏览较多的内容</small></button>
+            <button type="button" role="menuitemradio" aria-checked="{{ 'true' if sort == 'newest' else 'false' }}" data-discover-menu-option="newest"><span>最新分享</span></button>
+            <button type="button" role="menuitemradio" aria-checked="{{ 'true' if sort == 'popular' else 'false' }}" data-discover-menu-option="popular"><span>大家常看</span></button>
           </div>
         </div>
-        <button class="ba-button">找一找</button>
+        <button class="ba-button">搜索</button>
       </form>
     </header>
 
     {% if albums %}
       <section class="section-block">
-        <div class="section-head" data-reveal><h2 class="ba-heading">相册</h2><span class="section-head__count">{{ albums|length }} 本</span></div>
+        <div class="section-head" data-reveal><h2>相册</h2><span class="section-head__count">{{ albums|length }} 本</span></div>
         <div class="tile-grid">
           {% for album in albums %}
             <article class="tile album-tile" data-reveal>
@@ -37,12 +37,12 @@
     {% endif %}
 
     <section class="section-block">
-      <div class="section-head" data-reveal><h2 class="ba-heading">图片</h2><span class="section-head__count">{{ images|length }} 张</span></div>
+      <div class="section-head" data-reveal><h2>图片</h2><span class="section-head__count">{{ images|length }} 张</span></div>
       <div class="tile-grid tile-grid--masonry">
         {% for image in images %}
           <article class="tile" data-reveal>{{ picture(image, href=url_for('public.share_image', public_id=image.public_id)) }}<div class="tile__body"><strong><a href="{{ url_for('public.share_image', public_id=image.public_id) }}">{{ image.title or image.original_name }}</a></strong><span class="tile__meta">@{{ image.owner.username }} · {{ image.view_count }} 次浏览{% if image.id in favorite_ids %} · 已收藏{% endif %}</span></div></article>
         {% else %}
-          <div class="ba-empty" data-reveal>{{ empty_art() }}<p>{{ '还没有找到公开画面，换一个关键词再找找。' if query else '还没有公开画面，公开分享的图片会显示在这里。' }}</p></div>
+          <div class="ba-empty" data-reveal><p>{{ '没有找到相关内容。' if query else '还没有公开的图片。' }}</p></div>
         {% endfor %}
       </div>
     </section>

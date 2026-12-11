@@ -47,6 +47,18 @@ def validate_password(password: str, username: str = "") -> None:
         raise ValueError("密码至少需要包含一个数字。")
 
 
+def validate_admin_password(password: str, username: str = "") -> None:
+    """Apply a length-focused local administrator password policy."""
+
+    if len(password) < 14:
+        raise ValueError("管理员密码至少需要14个字符。")
+    lowered = password.casefold()
+    if username and username.casefold() in lowered:
+        raise ValueError("管理员密码不能包含用户名。")
+    if lowered in {"passwordpassword", "administrator", "12345678901234"}:
+        raise ValueError("管理员密码过于常见，请改用独立的长密码。")
+
+
 def permission_required(code: str) -> Callable:
     def decorator(view: Callable) -> Callable:
         @wraps(view)

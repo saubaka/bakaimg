@@ -6,45 +6,57 @@
   const mounted = new Set();
   const listeners = new AbortController();
 
-  // 一套入场/出场：只做透明度和位移，结束后不留变换，也没有 fill: forwards。
-  // 页面载入时按文档顺序依次入场；滚动时每个元素进入视口入场、离开视口出场，再回来会重播。
-  // 容器（卡片、面板）先动，里面的文字和按钮稍后依次跟上。
+  // 与 Baka Mail / Baka ID / Baka Colab 对齐的阅读顺序分层入场动效：
+  // 卡片/大块（860ms，上浮 20px + 缩放 .985）、普通块（700ms）、内部标题文字控件（560ms，上浮 10px）、表格行（440ms）；
+  // 按视觉几何分横排与行内从左到右扫描；滚动时进入视口入场、离开视口出场、回来重播；结束后不留变换（fill: 'backwards'）。
+  const CARDS = [
+    '.ba-panel', '.auth-card', '.setup-card', '.photo-window', '.upload-stage',
+    '.share-stage', '.image-stage', '.policy-card', '.transition-choice', '.dialog-style-choice',
+  ];
   const BLOCKS = [
-    '.card', '.ba-panel', '.ba-stat', '.ba-empty', '.ba-tabs', '.ba-table tbody tr',
-    '.tile', '.bento-card', '.square-card', '.stat-figure', '.stat-chart', '.info-card', '.faq', '.cta-card', '.photo-window',
+    '.ba-panel', '.ba-empty', '.ba-tabs', '.ba-table tbody tr',
+    '.tile', '.figure', '.photo-window',
     '.album-choice', '.album-order article', '.favorite-tile', '.auth-card', '.policy-card',
     '.token-reveal', '.token-list > *', '.share-stage', '.image-stage', '.share-side',
     '.upload-stage', '.page-head', '.section-head', '.site-footer',
-    // 后台：页顶、版块标题、各类设置卡、表格表头、时间线与事件列表
-    '.admin-topbar', '.section-heading', '.ba-block', '.role-card', '.editor-card', '.transition-choice',
-    '.transition-duration-card', '.appearance-color-card', '.gateway-connection-card',
+    // 初始化页
+    '.setup-brand', '.setup-steps', '.setup-card', '.setup-card__head', '.setup-group > legend',
+    '.setup-bundle', '.human-check', '.setup-submit-wrap',
+    // 后台：页顶、版块标题、各类设置块、表格表头、时间线与事件列表
+    '.admin-topbar', '.section-heading', '.role-card', '.editor-card', '.transition-choice',
+    '.dialog-style-choice', '.transition-duration-card', '.appearance-color-card',
+    '.dialog-shape-card', '.dialog-preview-panel', '.gateway-connection-card',
     '.gateway-binding-card', '.setting-toggle', '.ba-table thead', '.event-list > *', '.timeline-list > *',
-    '.metric-grid > *', '.role-fieldset', '.storage-metrics > *', '.storage-users > *',
+    '.admin-figures > *', '.role-fieldset', '.storage-users > *',
     '[data-reveal]',
   ];
   const TEXT = [
-    'h1', 'h2', 'h3', '.ba-lead', '.page-head__meta', '.form-footnote', '.auth-secondary',
-    '.security-note', 'legend', '.faq p', '.policy-card p', '.policy-card li', '.home-hero__facts li',
-    '.bento-card p', '.bento-card pre', '.mini-list li', '.info-card strong', '.info-card p', '.tile__body',
-    '.ba-stat__body', '.ba-empty p', '.cta-card p', '#main-content p',
+    'h1', 'h2', 'h3', '.page-head__desc', '.form-footnote', '.auth-secondary', '.auth-product', '.auth-switch', '.auth-secondary-nav',
+    '.security-note', 'legend', '.policy-card p', '.policy-card li',
+    '.tile__body', '.ba-empty p', '#main-content p',
     '.ba-table__who', '.ba-table td > strong', '.role-card p', '.editor-card p', '.muted',
   ];
   const CONTROLS = [
     '.ba-button', '.ba-field', '.check-field', '.copy-field', '.ba-badge', '.chip-row', '.search-form',
     '.ba-avatar', '.admin-thumb', '.quota-meter', '.ba-select', '.ba-input',
   ];
-  // 固定界面（导航、菜单、弹窗、提示）不参与滚动动画。
+  // 固定界面（导航、菜单、弹窗、提示）与折叠惰性区不参与滚动动画。
   const FIXED = '.site-header, .mobile-bottom-nav, .mobile-drawer, .drawer-backdrop, .toast-region, '
     + '.ba-dialog, .app-system-dialog, .identity-menu, .upload-visibility__menu, .ba-rail, .admin-sidebar, '
-    + '.media-frame__error, .admin-menu-button, [data-no-motion]';
+    + '.media-frame__error, .admin-menu-button, .gateway-connection-editor:not(.is-open), [inert], [data-no-motion]';
+  const CARD_MATCH = CARDS.join(',');
+  const PART_MATCH = [...TEXT, ...CONTROLS].join(',');
   const NAMED_BLOCKS = BLOCKS.filter(item => item !== '[data-reveal]').join(',');
   const SELECTOR = [...BLOCKS, ...TEXT, ...CONTROLS].join(',');
   const selector = () => SELECTOR;
 
-  const STAGGER = 70, MAX_DELAY = 700, CHILD_GAP = 45, CHILD_LEAD = 110, CHILD_CAP = 420;
-  const DURATION = 520, EXIT_DURATION = 260, DISTANCE = 16, EXIT_DISTANCE = 10;
-  const EASE = 'cubic-bezier(.2,.78,.22,1)';
+  const STAGGER = 70, MAX_DELAY = 700, CHILD_GAP = 45, SAME_ROW_GAP = 25, CHILD_LEAD = 110, CHILD_CAP = 420;
+  const CARD_DURATION = 860, DURATION = 700, PART_DURATION = 560, ROW_DURATION = 440, EXIT_DURATION = 260;
+  const CARD_DISTANCE = 20, DISTANCE = 18, PART_DISTANCE = 10, ROW_DISTANCE = 8, EXIT_DISTANCE = 10, FROM_SCALE = .985;
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
   let observer = null, mutations = null, suspended = false, pending = [], flushFrame = 0, firstFlush = true;
+  let interacted = false;
+  ['pointerdown', 'keydown', 'touchstart'].forEach(name => document.addEventListener(name, () => { interacted = true; }, { capture: true, passive: true, once: true }));
 
   const reduced = () => root.dataset.motion === 'reduce' || root.dataset.performance === 'low'
     || (root.dataset.motion !== 'full' && media.matches) || !Element.prototype.animate;
@@ -57,6 +69,31 @@
   const routeLead = () => {
     if (!root.classList.contains('is-page-entering')) return 0;
     return (Number.parseInt(getComputedStyle(root).getPropertyValue('--route-content-delay'), 10) || 115) + 80;
+  };
+
+  const specOf = element => {
+    if (isRow(element)) return { duration: ROW_DURATION, distance: ROW_DISTANCE, scaled: false };
+    if (element.matches(CARD_MATCH)) return { duration: CARD_DURATION, distance: CARD_DISTANCE, scaled: true };
+    if (element.matches(PART_MATCH) && !element.matches(NAMED_BLOCKS)) {
+      return { duration: PART_DURATION, distance: PART_DISTANCE, scaled: false };
+    }
+    return { duration: DURATION, distance: DISTANCE, scaled: true };
+  };
+
+  // 短暂锁住刚好能容纳内容的滚动容器，避免入场位移时闪出滚动条
+  const holdCounts = new WeakMap();
+  const holdScroll = (element, animation) => {
+    const host = element.closest('.admin-main, #main-content');
+    if (!host || host.scrollHeight > host.clientHeight + 2) return;
+    const count = (holdCounts.get(host) || 0) + 1;
+    holdCounts.set(host, count);
+    if (count === 1) host.setAttribute('data-entrance-hold', '');
+    const releaseHold = () => {
+      const next = Math.max(0, (holdCounts.get(host) || 1) - 1);
+      holdCounts.set(host, next);
+      if (next === 0) host.removeAttribute('data-entrance-hold');
+    };
+    animation.finished.then(releaseHold, releaseHold);
   };
 
   const finish = (element, record) => {
@@ -81,14 +118,16 @@
     record.shown = true;
     record.delay = delay;
     record.animation?.cancel();
-    if (reduced() || element.contains(document.activeElement)) { finish(element, record); return; }
+    if (reduced() || (interacted && element.contains(document.activeElement))) { finish(element, record); return; }
     element.classList.remove('is-motion-pending');
     element.dataset.motionState = 'entering';
+    const spec = specOf(element);
+    const frames = spec.scaled
+      ? [{ opacity: 0, transform: `translateY(${DISTANCE * from}px) scale(${FROM_SCALE})` }, { opacity: 1, transform: 'translateY(0) scale(1)' }]
+      : [{ opacity: 0, transform: `translateY(${spec.distance * from}px)` }, { opacity: 1, transform: 'translateY(0)' }];
     try {
-      record.animation = element.animate(
-        [{ opacity: 0, transform: `translateY(${DISTANCE * from}px)` }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: DURATION, delay, easing: EASE, fill: 'backwards' },
-      );
+      record.animation = element.animate(frames, { duration: spec.duration, delay, easing: EASE, fill: 'backwards' });
+      holdScroll(element, record.animation);
       record.animation.finished.then(() => finish(element, record)).catch(() => {});
     } catch (_) { finish(element, record); }
   };
@@ -113,34 +152,67 @@
         [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: `translateY(${EXIT_DISTANCE * toward}px)` }],
         { duration: EXIT_DURATION, easing: 'ease-in', fill: 'backwards' },
       );
-      // 先把最终状态（透明）写进样式，再结束动画，避免闪回。
       element.classList.add('is-motion-pending');
       record.animation.finished.then(park).catch(() => {});
     } catch (_) { park(); }
+  };
+
+  // 按视觉位置（从上到下，同行从左到右）排定延迟，让同排卡片和卡片内零件连贯扫过
+  const sweepByRect = (entries, rowStep, sameRowStep, cap) => {
+    const ordered = [...entries].sort((a, b) => (Math.abs(a.rect.top - b.rect.top) > 10 ? a.rect.top - b.rect.top : a.rect.left - b.rect.left));
+    const rows = [];
+    ordered.forEach(entry => {
+      const center = (entry.rect.top + entry.rect.bottom) / 2;
+      const row = rows.slice(-2).find(candidate => center >= candidate.top - 4 && center <= candidate.bottom + 4);
+      if (row) row.items.push(entry);
+      else rows.push({ top: entry.rect.top, bottom: Math.max(entry.rect.bottom, entry.rect.top + 1), items: [entry] });
+    });
+    const delays = new Map();
+    let cursor = 0;
+    rows.forEach((row, rowIndex) => {
+      if (rowIndex > 0) cursor += rowIndex > 8 ? Math.round(rowStep * 0.55) : rowStep;
+      row.items.sort((a, b) => a.rect.left - b.rect.left).forEach((entry, colIndex) => {
+        delays.set(entry.element, Math.min(cursor + colIndex * sameRowStep, cap));
+      });
+    });
+    return delays;
   };
 
   const flush = () => {
     flushFrame = 0;
     const batch = pending.filter(item => item.element.isConnected && records.has(item.element));
     pending = [];
-    batch.sort((a, b) => (a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    if (!batch.length) return;
     const lead = firstFlush ? routeLead() : 0;
     firstFlush = false;
-    let top = 0;
-    const children = new Map();
-    batch.forEach(({ element, from }) => {
-      const parent = managedParent(element);
-      const parentRecord = parent && records.get(parent);
-      let delay;
-      if (parentRecord && typeof parentRecord.delay === 'number' && !isRow(element)) {
-        const nth = children.get(parent) || 0;
-        children.set(parent, nth + 1);
-        delay = Math.min(parentRecord.delay + CHILD_LEAD + nth * CHILD_GAP, parentRecord.delay + CHILD_CAP);
+
+    const measured = batch.map(item => ({ ...item, rect: item.element.getBoundingClientRect(), parent: managedParent(item.element) }));
+    const topLevel = [];
+    const byParent = new Map();
+    measured.forEach(entry => {
+      const parentRecord = entry.parent && records.get(entry.parent);
+      if (parentRecord && !isRow(entry.element)) {
+        const list = byParent.get(entry.parent) || [];
+        list.push(entry);
+        byParent.set(entry.parent, list);
       } else {
-        delay = lead + Math.min(top * STAGGER, MAX_DELAY);
-        top += 1;
+        topLevel.push(entry);
       }
-      enter(element, delay, from);
+    });
+
+    const topDelays = sweepByRect(topLevel, STAGGER, STAGGER, MAX_DELAY);
+    topLevel.forEach(entry => {
+      const delay = lead + (topDelays.get(entry.element) || 0);
+      enter(entry.element, delay, entry.from);
+    });
+
+    byParent.forEach((children, parent) => {
+      const parentRecord = records.get(parent);
+      const base = typeof parentRecord?.delay === 'number' ? parentRecord.delay + CHILD_LEAD : lead;
+      const childDelays = sweepByRect(children, CHILD_GAP, SAME_ROW_GAP, CHILD_CAP);
+      children.forEach(entry => {
+        enter(entry.element, base + (childDelays.get(entry.element) || 0), entry.from);
+      });
     });
   };
   const queue = (element, from = 1) => {
@@ -153,15 +225,12 @@
   const register = element => {
     if (!element.isConnected || records.has(element)) return;
     if (element.closest(FIXED)) return;
-    // 只包着别的动画元素的容器自己不动，让里面的内容各自依次入场。
     if (element.matches('[data-reveal]') && !element.matches(NAMED_BLOCKS) && element.querySelector(selector())) return;
-    // 版块标题、页头里的文字由所在容器带着入场。
     if (element.matches(TEXT.concat(CONTROLS).join(','))
       && element.closest('.page-head, .section-head, .section-heading, .admin-topbar')
       && !element.matches('.ba-button')) return;
-    // 输入框、选择框已经在 .ba-field 里，跟着字段一起动。
     if (element.matches('.ba-input, .ba-select') && element.closest('.ba-field')) return;
-    if (element.matches('.ba-avatar, .admin-thumb') && element.closest('tr, .ba-block, .ba-stat')) return;
+    if (element.matches('.ba-avatar, .admin-thumb') && element.closest('tr')) return;
     const record = { animation: null, shown: false, delay: null };
     records.set(element, record);
     mounted.add(element);
@@ -192,6 +261,24 @@
   };
   const preferencesChanged = () => { if (reduced()) mounted.forEach(settle); };
 
+  // 轻盈回弹按压反馈（对齐 Mail / Colab pressFeedback.ts）
+  const pressFrames = [
+    { transform: 'scale(1)' },
+    { transform: 'scale(.965)', offset: .28 },
+    { transform: 'scale(1.015)', offset: .7 },
+    { transform: 'scale(1)' },
+  ];
+  const pressAnimations = new WeakMap();
+  document.addEventListener('click', event => {
+    if (reduced()) return;
+    const button = event.target.closest?.('.ba-button');
+    if (!button || button.disabled || !button.animate) return;
+    pressAnimations.get(button)?.cancel();
+    try {
+      pressAnimations.set(button, button.animate(pressFrames, { duration: 340, easing: 'cubic-bezier(.2,.8,.25,1)' }));
+    } catch (_) { /* ignore */ }
+  }, { passive: true, signal: listeners.signal });
+
   const connect = () => {
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver(entries => {
@@ -199,19 +286,16 @@
           const bounds = entry.rootBounds || { top: 0, bottom: innerHeight };
           const above = entry.boundingClientRect.bottom <= bounds.top + 1;
           const below = entry.boundingClientRect.top >= bounds.bottom - 1;
-          // 跨在上边缘说明是向上滚动时从上方进入，其余从下方进入。
           if (entry.isIntersecting) queue(entry.target, entry.boundingClientRect.top < bounds.top ? -1 : 1);
           else if (above) leave(entry.target, -1);
           else if (below) leave(entry.target, 1);
         });
       }, { threshold: 0, rootMargin: '-4% 0px -5% 0px' });
     } else {
-      // 没有观察器时，滚动时逐个检查（只入场，不出场）。
       window.addEventListener('scroll', () => mounted.forEach(element => {
         if (!records.get(element)?.shown && visible(element)) queue(element);
       }), { passive: true, signal: listeners.signal });
     }
-    // 滚到页面底部时，贴着底边而没能越过观察线的元素也要显示出来。
     let rescue = 0;
     window.addEventListener('scroll', () => {
       if (rescue || suspended) return;
@@ -231,6 +315,7 @@
     ui.motionPreferencesObserver = preferences;
     media.addEventListener('change', preferencesChanged, { signal: listeners.signal });
     document.addEventListener('focusin', event => {
+      if (!interacted) return;
       for (const element of mounted) if (element.contains(event.target)) settle(element);
     }, { signal: listeners.signal });
     window.addEventListener('pagehide', () => {
@@ -247,7 +332,6 @@
     prepare,
     release,
     reduced,
-    // 局部换页后，新内容的第一屏要像刚打开页面一样依次入场。
     beginSequence() { firstFlush = true; },
     destroy() {
       suspended = true;
@@ -259,7 +343,6 @@
       ui.motionPreferencesObserver?.disconnect();
       [...mounted].forEach(release);
     },
-    // 只读诊断：不含用户数据，用来确认清理是否干净。
     inspect(element) {
       const record = records.get(element);
       return record ? { state: element.dataset.motionState, animating: Boolean(record.animation), done: record.shown } : null;

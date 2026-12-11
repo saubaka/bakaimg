@@ -1,10 +1,9 @@
 {% extends "layouts/admin.html" %}
-{% from "components/macros.html" import empty_art %}
 {% block title %}{{ system_name }}｜后台｜图片审核{% endblock %}
 {% block admin_title %}图片审核{% endblock %}
 {% block admin_content %}
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">全站图片</h2><a class="ba-button ba-button--soft" href="{{ url_for('admin.storage') }}">图片统计</a></div>
+    <div class="section-heading"><h2 class="ba-heading">全站图片</h2><a class="ba-button ba-button--soft" href="{{ url_for('admin.storage') }}">统计</a></div>
     <form class="search-form search-form--filters" method="get"><input class="ba-input" aria-label="搜索" name="q" value="{{ query }}" placeholder="搜索标题、文件名或用户名"><span class="u-select"><select class="ba-input" aria-label="状态" name="status"><option value="all" {{ 'selected' if status == 'all' }}>全部状态</option><option value="active" {{ 'selected' if status == 'active' }}>使用中</option><option value="quarantined" {{ 'selected' if status == 'quarantined' }}>已隔离</option><option value="trashed" {{ 'selected' if status == 'trashed' }}>回收站</option></select></span><button class="ba-button ba-button--soft">筛选</button></form>
     {% if images %}
       <table class="ba-table table-cards">
@@ -19,6 +18,6 @@
           {% endfor %}
         </tbody>
       </table>
-    {% else %}<div class="ba-empty">{{ empty_art() }}<p>当前筛选条件下没有图片。</p></div>{% endif %}
+    {% else %}<div class="ba-empty"><p>没有符合条件的图片。</p></div>{% endif %}
   </section>
 {% endblock %}

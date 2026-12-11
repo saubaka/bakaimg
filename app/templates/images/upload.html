@@ -4,12 +4,12 @@
 {% block content %}
   <div class="page-shell upload-page">
     <header class="page-head upload-page__heading" data-reveal>
-      <div><h1 class="ba-title">上传图片</h1><p class="page-head__meta">选择或拖入想保存的图片</p></div>
+      <h1 class="ba-title">上传图片</h1>
     </header>
 
     <form class="upload-form upload-form--stage" method="post" enctype="multipart/form-data" data-upload-form>
       {{ form.hidden_tag() }}
-      <noscript><p>选择图片后确认上传，默认仅自己可见。</p><button class="ba-button" type="submit">确认上传</button></noscript>
+      <noscript><button class="ba-button" type="submit">上传</button></noscript>
       <div class="upload-stage" data-upload-stage data-reveal>
         <label class="upload-stage__picker" aria-label="选择或拖入图片">
           {{ form.images(accept="image/jpeg,image/png,image/webp,image/gif", multiple=true, data_file_input=true) }}
@@ -33,7 +33,7 @@
             </button>
             <div class="upload-visibility__menu" role="menu" data-upload-visibility-menu hidden>
               {% for value, label in form.visibility.choices %}
-                <button type="button" role="menuitemradio" aria-checked="{{ 'true' if selected_visibility == value else 'false' }}" data-upload-visibility-option="{{ value }}"><span>{{ label }}</span><small>{{ {'private': '只有自己可以查看', 'unlisted': '拿到链接的人可以查看', 'public': '会显示在公开画廊'}[value] }}</small></button>
+                <button type="button" role="menuitemradio" aria-checked="{{ 'true' if selected_visibility == value else 'false' }}" data-upload-visibility-option="{{ value }}"><span>{{ label }}</span></button>
               {% endfor %}
             </div>
           </div>
@@ -43,7 +43,7 @@
         <div class="upload-progress" data-upload-progress hidden aria-live="polite">
           <div class="upload-progress__track" role="progressbar" aria-label="图片上传进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i data-upload-progress-fill></i></div>
           <div class="upload-progress__heading"><span data-upload-status>正在上传图片</span><strong data-upload-percent>0%</strong></div>
-          <small data-upload-detail>请稍候。</small>
+          <small data-upload-detail></small>
         </div>
       </div>
       {% for field in form if field.errors %}{% for error in field.errors %}<small class="ba-field__error upload-form__error">{{ error }}</small>{% endfor %}{% endfor %}

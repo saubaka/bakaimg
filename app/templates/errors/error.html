@@ -2,11 +2,10 @@
 {% block title %}{{ site_name }}｜{{ status_code }}{% endblock %}
 {% block content %}
   <div class="page-shell error-page">
-    <section>
-      <strong>{{ status_code }}</strong>
-      <h1 class="ba-title">这一页暂时没有打开</h1>
-      <p class="ba-lead">可以回到首页，或者稍后再试一次。</p>
-      <a class="ba-button" href="{{ url_for('public.home') }}">返回首页</a>
+    <section class="error-card" data-reveal aria-labelledby="error-title">
+      <p class="error-card__code" aria-label="错误代码 {{ status_code }}">{% for digit in status_code|string %}<span aria-hidden="true">{{ digit }}</span>{% endfor %}</p>
+      <h1 class="ba-title" id="error-title">页面没有打开</h1>
+      <div class="error-card__actions"><a class="ba-button" href="{{ url_for('public.home') }}">返回首页</a></div>
     </section>
   </div>
 {% endblock %}

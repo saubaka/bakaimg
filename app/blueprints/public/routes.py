@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 
 from flask import abort, current_app, flash, jsonify, redirect, render_template, request, url_for
@@ -75,53 +74,10 @@ def _wall_columns(images: list[ImageAsset], columns: int = 3, rows: int = 4) -> 
     ]
 
 
-def _upload_chart(days: int = 14) -> dict[str, object]:
-    """Public images added per day for the last `days` days, as ready-to-draw SVG numbers."""
-    today = datetime.now(UTC).date()
-    first = today - timedelta(days=days - 1)
-    start = datetime.combine(first, time.min, tzinfo=UTC)
-    rows = db.session.execute(
-        db.select(db.func.date(ImageAsset.created_at), db.func.count())
-        .where(*public_image_conditions(), ImageAsset.created_at >= start)
-        .group_by(db.func.date(ImageAsset.created_at))
-    ).all()
-    per_day = {str(day): int(total) for day, total in rows}
-    dates = [first + timedelta(days=offset) for offset in range(days)]
-    counts = [per_day.get(day.isoformat(), 0) for day in dates]
-    width, height, left, right, top, bottom = 520, 200, 12, 12, 30, 34
-    peak = max(counts) if max(counts) > 0 else 1
-    step = (width - left - right) / (days - 1)
-    points = [
-        {
-            "x": round(left + index * step, 1),
-            "y": round(top + (1 - value / peak) * (height - top - bottom), 1),
-            "count": value,
-            "label": f"{day.month}月{day.day}日",
-            "short": f"{day.month}/{day.day}",
-        }
-        for index, (day, value) in enumerate(zip(dates, counts, strict=True))
-    ]
-    path = f"M {points[0]['x']} {points[0]['y']}"
-    for before, after in zip(points, points[1:], strict=False):
-        middle = round((before["x"] + after["x"]) / 2, 1)
-        path += f" C {middle} {before['y']}, {middle} {after['y']}, {after['x']} {after['y']}"
-    return {
-        "points": points,
-        "path": path,
-        "total": sum(counts),
-        "peak": max(counts),
-        "ticks": [index for index in range(days) if index in (0, 4, 8, 13) or index == days - 1],
-        "width": width,
-        "height": height,
-        "days": days,
-    }
-
-
 def _home_overview() -> dict[str, object]:
-    """Four site-wide numbers and the recent-upload line for the home page."""
+    """Four site-wide numbers for the home page."""
     count = db.func.count()
     return {
-        "chart": _upload_chart(),
         "images": db.session.scalar(
             db.select(count).select_from(ImageAsset).where(*public_image_conditions())
         ),

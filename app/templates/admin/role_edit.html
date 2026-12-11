@@ -5,7 +5,6 @@
 {% block admin_content %}
   <section class="ba-panel editor-card">
     <div class="section-heading"><h2 class="ba-heading">{{ role.name }}</h2><a class="ba-button ba-button--soft" href="{{ url_for('admin.roles') }}">返回角色</a></div>
-    {% if role.code == 'superadmin' %}<div class="ba-block security-note"><p class="ba-lead">超级管理员始终拥有全部权限，此处仅供查看。</p></div>{% endif %}
     <form class="soft-form" method="post">
       {{ form.hidden_tag() }}
       <label class="ba-field">{{ form.name.label }}{{ form.name(disabled=role.code == 'superadmin') }}</label>

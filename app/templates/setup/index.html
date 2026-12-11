@@ -1,43 +1,93 @@
 {% extends "layouts/setup.html" %}
-{% from "components/macros.html" import field %}
+{% from "components/macros.html" import icon %}
 {% block title %}{{ site_name }}｜初始化{% endblock %}
-{% block content %}
-  <div class="setup-shell">
-    <header class="setup-head">
-      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
-      <h1 class="ba-title">欢迎使用 baka图床</h1>
-      <p class="ba-lead">先完成下面三项设置，就可以开始使用了。这些信息只需要填写一次。</p>
-    </header>
 
-    <form class="setup-form" data-auth-form method="post" novalidate action="{{ url_for('setup.index') }}">
-      {{ form.hidden_tag() }}
-
-      <section class="ba-panel setup-panel">
-        <div class="setup-panel__title"><span class="setup-step" aria-hidden="true">1</span><div><h2 class="ba-heading">站点</h2><p class="muted">显示在页面标题和页眉里的名字。</p></div></div>
-        {{ field(form.site_name, autocomplete='off', placeholder='baka图床') }}
-      </section>
-
-      <section class="ba-panel setup-panel">
-        <div class="setup-panel__title"><span class="setup-step" aria-hidden="true">2</span><div><h2 class="ba-heading">后台路径</h2><p class="muted">管理后台的访问地址。换一个只有你知道的路径，更不容易被别人撞见；之后也可以在后台里修改。</p></div></div>
-        {{ field(form.admin_path, autocomplete='off', placeholder='bakaadmin') }}
-      </section>
-
-      <section class="ba-panel setup-panel">
-        <div class="setup-panel__title"><span class="setup-step" aria-hidden="true">3</span><div><h2 class="ba-heading">管理员账号</h2><p class="muted">这个账号拥有全部权限，请使用只有你知道的强密码。</p></div></div>
-        <div class="form-grid">
-          {{ field(form.display_name, autocomplete='name', placeholder='怎么称呼你') }}
-          {{ field(form.username, autocomplete='username', placeholder='登录用的用户名') }}
-          {{ field(form.email, autocomplete='email', placeholder='name@example.com', class_name='form-span') }}
-          {{ field(form.password, autocomplete='new-password', placeholder='至少 12 个字符', password=true) }}
-          {{ field(form.confirm_password, autocomplete='new-password', placeholder='再输入一遍', password=true) }}
-        </div>
-        {% if form.csrf_token is defined %}{% for error in form.csrf_token.errors %}<small class="ba-field__error" role="alert">{{ error }}</small>{% endfor %}{% endif %}
-      </section>
-
-      <div class="setup-actions">
-        <button class="ba-button u-full" type="submit" data-busy-label="正在初始化…">完成初始化</button>
-        <p class="muted">完成后会直接进入后台。</p>
-      </div>
-    </form>
+{% macro row(field) -%}
+  <div class="ba-field setup-field{% if field.errors %} has-error{% endif %}" data-setup-field="{{ field.name }}">
+    <label class="setup-field__label" for="{{ field.id }}">{{ field.label.text }}</label>
+    <div class="ba-field__control setup-field__control">
+      {{ field(class_='ba-input', **kwargs) }}
+      {% if caller %}{{ caller() }}{% endif %}
+    </div>
+    {% for error in field.errors %}<small class="ba-field__error" role="alert">{{ error }}</small>{% endfor %}
   </div>
+{%- endmacro %}
+
+{% block content %}
+<main class="setup" id="main-content" data-setup>
+  <span class="setup-brand">{{ site_name }}<small>尚未初始化</small></span>
+
+  <div class="setup-layout">
+    <section class="setup-intro" aria-labelledby="setup-title">
+      <h1 id="setup-title">创建唯一管理员</h1>
+
+      <ol class="setup-steps" aria-label="管理员初始化步骤" data-setup-steps>
+        <li data-step="account" aria-current="step"><i class="setup-steps__dot"><b>1</b>{{ icon('check') }}</i><span><strong>账号</strong></span></li>
+        <li data-step="password"><i class="setup-steps__dot"><b>2</b>{{ icon('check') }}</i><span><strong>密码</strong></span></li>
+        <li data-step="verify"><i class="setup-steps__dot"><b>3</b>{{ icon('check') }}</i><span><strong>验证</strong></span></li>
+      </ol>
+    </section>
+
+    <section class="setup-card" aria-labelledby="setup-form-title">
+      <header class="setup-card__head">
+        <h2 id="setup-form-title">管理员信息</h2>
+      </header>
+
+      <form method="post" class="setup-form" novalidate data-setup-form>
+        {{ form.hidden_tag() }}
+
+        <fieldset class="setup-group" data-setup-group="account">
+          <legend><span class="setup-group__num">1</span>账号</legend>
+          {{ row(form.username, autocomplete='username', autofocus=true) }}
+          {{ row(form.display_name, autocomplete='name') }}
+        </fieldset>
+
+        <fieldset class="setup-group" data-setup-group="password">
+          <legend><span class="setup-group__num">2</span>密码</legend>
+          <div class="setup-bundle">
+            {% call row(form.password, autocomplete='new-password', aria_describedby='setup-meter') %}
+              <button class="setup-peek" type="button" data-setup-peek aria-pressed="false" aria-label="显示密码">显示</button>
+            {% endcall %}
+            <div class="setup-meter" id="setup-meter" data-setup-meter data-state="empty" role="progressbar" aria-label="密码是否符合要求" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0">
+              <span class="setup-meter__track"><i class="setup-meter__fill"></i></span>
+              <output class="setup-meter__label" data-setup-strength aria-live="polite"></output>
+            </div>
+          </div>
+          <div class="setup-bundle">
+            {% call row(form.password_confirm, autocomplete='new-password', aria_describedby='setup-match') %}{% endcall %}
+            <div class="setup-match" id="setup-match" data-setup-match data-state="idle">
+              <div class="setup-match__inner">
+                <span class="setup-match__chip">
+                  <span class="setup-match__icon setup-match__icon--ok">{{ icon('check') }}</span>
+                  <span class="setup-match__icon setup-match__icon--bad">{{ icon('alert') }}</span>
+                  <output class="setup-match__text" data-setup-match-text aria-live="polite"></output>
+                </span>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="setup-group" data-setup-group="verify">
+          <legend><span class="setup-group__num">3</span>验证</legend>
+          {% if setup_code_required %}
+            {{ row(form.setup_code, autocomplete='one-time-code', required=true) }}
+          {% endif %}
+          <div class="human-check" data-human-check data-refresh-url="{{ url_for('setup.refresh_human_check') }}">
+            <div class="human-check__image"><img src="{{ human_challenge.image_data }}" alt="四位人机验证字符" data-human-check-image></div>
+            <button class="ba-button ba-button--soft ba-button--icon human-check__refresh" type="button" data-human-check-refresh aria-label="换一张验证码">↻</button>
+            <label class="ba-field human-check__field" for="{{ form.human_answer.id }}"><span>{{ form.human_answer.label.text }}</span>{{ form.human_answer(class_='ba-input', autocomplete='off', maxlength='4', required=true, data_human_check_answer='') }}{% for error in form.human_answer.errors %}<small class="ba-field__error" role="alert">{{ error }}</small>{% endfor %}</label>
+            <small class="human-check__status ba-field__error" data-human-check-status role="status" aria-live="polite"></small>
+          </div>
+        </fieldset>
+
+        <div class="setup-submit-wrap">
+          <button class="ba-button ba-button--block setup-submit" type="submit" name="submit" value="y" data-setup-submit>
+            <span class="setup-submit__label">{{ form.submit.label.text }}</span>
+            <span class="setup-submit__arrow" aria-hidden="true">{{ icon('arrow') }}</span>
+            </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
 {% endblock %}

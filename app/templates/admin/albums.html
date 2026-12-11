@@ -1,10 +1,10 @@
 {% extends "layouts/admin.html" %}
-{% from "components/macros.html" import empty_art, icon %}
+{% from "components/macros.html" import icon %}
 {% block title %}{{ system_name }}｜后台｜相册治理{% endblock %}
 {% block admin_title %}相册治理{% endblock %}
 {% block admin_content %}
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">全站相册</h2><a class="ba-button ba-button--soft" href="{{ url_for('public.discover') }}">查看发现页</a></div>
+    <div class="section-heading"><h2 class="ba-heading">全站相册</h2><a class="ba-button ba-button--soft" href="{{ url_for('public.discover') }}">发现页</a></div>
     <form class="search-form search-form--filters" method="get"><input class="ba-input" aria-label="搜索" name="q" value="{{ query }}" placeholder="搜索名称、介绍或用户名"><span class="u-select"><select class="ba-input" aria-label="状态" name="status"><option value="all" {{ 'selected' if status == 'all' }}>全部状态</option><option value="active" {{ 'selected' if status == 'active' }}>使用中</option><option value="hidden" {{ 'selected' if status == 'hidden' }}>已隐藏</option></select></span><button class="ba-button ba-button--soft">筛选</button></form>
     {% if albums %}
       <table class="ba-table table-cards">
@@ -19,6 +19,6 @@
           {% endfor %}
         </tbody>
       </table>
-    {% else %}<div class="ba-empty">{{ empty_art() }}<p>当前筛选条件下没有相册。</p></div>{% endif %}
+    {% else %}<div class="ba-empty"><p>没有符合条件的相册。</p></div>{% endif %}
   </section>
 {% endblock %}

@@ -1,22 +1,20 @@
 {% extends "layouts/site.html" %}
-{% from 'components/media.html' import picture, visibility %}
-{% from 'components/macros.html' import empty_art %}
+{% from 'components/media.html' import picture %}
 {% block title %}{{ site_name }}｜{{ album.title }}{% endblock %}
 {% block content %}
   <div class="page-shell public-album-page">
     <header class="page-head" data-reveal>
-      <div>
+      <div class="page-head__text">
         <h1 class="ba-title">{{ album.title }}</h1>
-        <p class="page-head__meta">{{ {'private': '仅自己', 'unlisted': '通过链接分享', 'public': '公开相册'}[album.visibility] }} · {{ images|length }} 张 · {{ album.view_count }} 次浏览</p>
-        {% if album.description %}<p class="ba-lead">{{ album.description }}</p>{% endif %}
-        <div class="creator-link"><span class="ba-avatar">{{ album.owner.display_name[:1] }}</span><span><strong>{{ album.owner.display_name }}</strong><small>@{{ album.owner.username }}</small></span></div>
+        {% if album.description %}<p class="page-head__desc">{{ album.description }}</p>{% endif %}
+        <div class="creator-link"><span class="ba-avatar">{{ album.owner.display_name[:1] }}</span><span><strong>{{ album.owner.display_name }}</strong><small>@{{ album.owner.username }} · {{ images|length }} 张 · {{ album.view_count }} 次浏览</small></span></div>
       </div>
-      {% if current_user.is_authenticated and current_user.id == album.owner_id %}<a class="ba-button ba-button--soft" href="{{ url_for('images.edit_album', public_id=album.public_id) }}">编辑这本相册</a>{% endif %}
+      {% if current_user.is_authenticated and current_user.id == album.owner_id %}<a class="ba-button ba-button--soft" href="{{ url_for('images.edit_album', public_id=album.public_id) }}">编辑相册</a>{% endif %}
     </header>
     <section class="tile-grid tile-grid--masonry">
       {% for image in images %}
         <article class="tile" data-reveal>{{ picture(image, href=url_for('public.share_image', public_id=image.public_id)) }}<div class="tile__body"><strong>{{ image.title or image.original_name }}</strong>{% if image.alt_text %}<span class="tile__meta">{{ image.alt_text }}</span>{% endif %}</div></article>
-      {% else %}<div class="ba-empty" data-reveal>{{ empty_art() }}<p>这个相册暂时是空的，以后放进来的图片会出现在这里。</p></div>{% endfor %}
+      {% else %}<div class="ba-empty" data-reveal><p>相册里还没有图片。</p></div>{% endfor %}
     </section>
   </div>
 {% endblock %}

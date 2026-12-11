@@ -53,6 +53,35 @@ def register_commands(app: Flask) -> None:
             f"permissions={created_permissions} roles={created_roles}"
         )
 
+    @app.cli.command("issue-admin-setup-code")
+    def issue_admin_setup_code() -> None:
+        """Issue a one-time setup code while no administrator exists."""
+
+        from app.services.admin_bootstrap import issue_setup_code
+
+        try:
+            code = issue_setup_code()
+        except Exception as error:
+            raise click.ClickException(str(error)) from error
+        click.echo(f"一次性初始化口令（30分钟有效）：{code}")
+
+    @app.cli.command("reset-superadmin")
+    @click.option("--yes", is_flag=True, help="确认清除旧凭据并进入初始化状态。")
+    def reset_superadmin(yes: bool) -> None:
+        """Back up the site and retire all administrator accounts, back to the setup screen."""
+
+        from app.services.admin_bootstrap import reset_superadmin_credentials
+
+        if not yes:
+            raise click.ClickException("此操作会撤销全部管理员登录；确认后请增加--yes。")
+        try:
+            archive, code = reset_superadmin_credentials()
+        except Exception as error:
+            db.session.rollback()
+            raise click.ClickException(f"管理员重置失败，数据库未提交：{error}") from error
+        click.echo(f"管理员凭据已清除；备份：{archive}")
+        click.echo(f"远程或生产初始化口令（30分钟有效）：{code}")
+
     @app.cli.command("admin-path")
     @click.option("--reset", is_flag=True, help="把后台路径恢复为默认值。")
     def admin_path(reset: bool) -> None:

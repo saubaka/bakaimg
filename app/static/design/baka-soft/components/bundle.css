@@ -1,0 +1,425 @@
+/* baka 柔和设计系统组件（与 Baka Mail / Baka ID / Baka Colab 统一语言）。
+   类名以 ba- 开头；颜色、圆角、阴影、缓动全部取自 tokens.css。
+   文字、数字直接放在画布上；只有真正的对象（表单、上传区、弹窗、胶囊通知、浮层）才有白底或磨砂柔光。 */
+.ba-root, .ba-root *, .ba-root *::before, .ba-root *::after { box-sizing: border-box; }
+.ba-root { font-family: var(--font-sans); font-size: 15px; line-height: 1.65; color: var(--ink); }
+.ba-root :focus-visible { outline: 2px solid var(--blue-400); outline-offset: 3px; }
+
+.ba-panel { position: relative; min-width: 0; }
+.ba-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  line-height: 1.5;
+}
+.ba-title { margin: 0; font-size: 26px; font-weight: 650; line-height: 1.25; letter-spacing: -.015em; text-wrap: balance; }
+.ba-heading { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.35; text-wrap: balance; }
+
+/* 按钮：统一胶囊圆角；主按钮浅蓝底配立体浅蓝底边，按下下沉；次要按钮柔和灰底；危险按钮浅粉底 */
+.ba-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--blue-300);
+  color: var(--ink);
+  box-shadow: var(--shadow-btn);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 450ms var(--spring), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), box-shadow 450ms var(--ease), color var(--t-fast) var(--ease);
+}
+.ba-button .icon { width: 17px; height: 17px; transition: transform 450ms var(--spring); }
+.ba-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--blue-400);
+  box-shadow: var(--shadow-btn), var(--shadow-1);
+  transform: translateY(-1px);
+}
+.ba-button:active:not(:disabled) {
+  transform: translateY(2px) scale(.98);
+  box-shadow: var(--shadow-btn-active);
+  transition-duration: 120ms;
+}
+.ba-button--soft {
+  padding: 0 16px;
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: none;
+}
+.ba-button--soft:hover:not(:disabled) {
+  border-color: var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  transform: translateY(-1px);
+}
+.ba-button--soft:active:not(:disabled) {
+  transform: scale(.96);
+  box-shadow: var(--shadow-press);
+}
+.ba-button--danger {
+  padding: 0 16px;
+  border-color: var(--pink-200);
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  box-shadow: none;
+}
+.ba-button--danger:hover:not(:disabled) {
+  border-color: var(--pink-300);
+  background: var(--pink-200);
+  color: var(--bad-ink);
+  box-shadow: var(--shadow-1);
+  transform: translateY(-1px);
+}
+.ba-button--danger:active:not(:disabled) {
+  transform: scale(.96);
+  box-shadow: var(--shadow-press);
+}
+.ba-button--icon {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font-size: 18px;
+  line-height: 1;
+}
+.ba-button--icon:active:not(:disabled) { transform: scale(.92); }
+.ba-button:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* 表单：浅灰底 1.5px 细线圆角框，悬停提白，聚焦浅蓝光环；校验提示交由胶囊通知，不顶移文本框 */
+.ba-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ink-read);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.ba-input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  outline: 0;
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), box-shadow var(--t-std) var(--ease);
+}
+.ba-input::placeholder { color: var(--ink-faint); opacity: 1; }
+.ba-input:hover { border-color: var(--line-2); background: var(--surface); }
+.ba-input:focus { border-color: var(--blue-400); background: var(--surface); box-shadow: var(--ring-focus); outline: none; }
+.ba-input:focus-visible { outline: none; }
+.ba-input[aria-invalid="true"] { border-color: var(--pink-300); background: var(--pink-50); box-shadow: var(--ring-error); }
+.ba-field__hint { margin: 0; color: var(--ink-soft); font-size: 12px; font-weight: 400; line-height: 1.6; }
+/* 无脚本回退时仍保留语义可见提示；脚本接手后由 base.css 转为胶囊通知源，避免挤动输入框 */
+.ba-field__error { margin: 0; color: var(--bad-ink); font-size: 12px; font-weight: 500; line-height: 1.6; }
+.ba-field__error::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--pink-500); vertical-align: 1px; }
+.ba-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), box-shadow var(--t-std) var(--ease), transform 450ms var(--spring);
+}
+.ba-select > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ba-select:hover { border-color: var(--line-2); background: var(--surface); }
+.ba-select[aria-expanded="true"] { border-color: var(--blue-400); background: var(--surface); box-shadow: var(--ring-focus); }
+.ba-select:active { transform: scale(.985); }
+.ba-select::after {
+  content: "";
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid var(--blue-500);
+  border-bottom: 1.8px solid var(--blue-500);
+  border-radius: 1px;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 500ms var(--spring);
+}
+.ba-select[aria-expanded="true"]::after { transform: rotate(225deg); }
+
+/* 开关：柔和滑槽，打开浅蓝，白色圆球带弹簧滑过 */
+.ba-switch {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  transition: background-color var(--t-std) var(--ease);
+}
+.ba-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-press);
+  transition: transform var(--t-soft) var(--spring-soft);
+}
+.ba-switch.is-on { background: var(--blue-500); }
+.ba-switch.is-on::after { transform: translateX(18px); }
+
+/* 徽标：浅色圆角胶囊，带状态圆点 */
+.ba-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  color: var(--ink-read);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color 400ms var(--ease), color 400ms var(--ease);
+}
+.ba-badge--ok::before, .ba-badge--warn::before, .ba-badge--alert::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+.ba-badge--ok { background: var(--good-bg); color: var(--ink-read); }
+.ba-badge--ok::before { background: var(--good); }
+.ba-badge--warn { background: var(--warn-bg); color: var(--ink-read); }
+.ba-badge--warn::before { background: var(--warn); }
+.ba-badge--alert { background: var(--bad-bg); color: var(--bad-ink); }
+.ba-badge--alert::before { background: var(--bad); }
+.ba-badge--new { background: var(--blue-100); color: var(--ink); }
+
+/* 侧栏基元：浮动玻璃圆角侧栏结构 */
+.ba-rail { display: flex; flex-direction: column; gap: 10px; width: 244px; padding: var(--space-4); }
+.ba-rail__brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px; color: var(--ink); font-size: 16px; font-weight: 650; text-decoration: none; }
+.ba-rail__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--ink-read);
+  font-size: 13.5px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: color 320ms var(--rail-ease), background-color 320ms var(--rail-ease);
+}
+.ba-rail__link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 600ms var(--spring-soft), color 320ms var(--rail-ease);
+}
+.ba-rail__link:hover { color: var(--ink); }
+.ba-rail__link:hover > svg:first-child { color: var(--blue-500); transform: rotate(-7deg) scale(1.08); }
+.ba-rail__link.is-current { background: var(--blue-100); color: var(--ink); font-weight: 650; }
+.ba-rail__link.is-current > svg:first-child { color: var(--blue-500); }
+.ba-rail__profile { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: var(--space-3) var(--space-1) 2px; border-top: 1px solid var(--line); }
+.ba-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  background: var(--wash-avatar);
+  box-shadow: inset 0 1px 0 var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  transition: transform 600ms var(--spring);
+}
+
+/* 分段：浅灰胶囊槽里的白色滑块，使用 --spring-soft 平滑滑动 */
+.ba-tabs {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(82px, 1fr));
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--chip);
+  isolation: isolate;
+}
+.ba-tabs__indicator {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n, 3));
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow-press);
+  transform: translate3d(calc(var(--i, 0) * 100%), 0, 0);
+  transition: transform var(--t-soft) var(--spring-soft);
+}
+.ba-tabs__option {
+  position: relative;
+  z-index: 1;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), transform 450ms var(--spring);
+}
+.ba-tabs__option:hover { color: var(--ink); }
+.ba-tabs__option.is-active { color: var(--ink); }
+.ba-tabs__option:active { transform: scale(.96); }
+
+/* 表格：轻盈线条分隔，悬停行浮出柔和浅灰/浅蓝圆角底 */
+.ba-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+.ba-table th { padding: 0 14px 10px; border-bottom: 1px solid var(--line); color: var(--ink-faint); font-size: 12px; font-weight: 600; text-align: left; }
+.ba-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; transition: background-color 350ms var(--ease); }
+.ba-table tbody tr:last-child td { border-bottom: 0; }
+.ba-table tbody tr:hover td { background: var(--surface-2); }
+.ba-table td:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); }
+.ba-table td:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.ba-table__who { display: flex; align-items: center; gap: 12px; }
+.ba-table__who small { display: block; color: var(--ink-soft); font-size: 12px; }
+
+/* 弹窗：浮在页面上的 26px 大圆角白卡 */
+.ba-dialog {
+  width: min(var(--dialog-width, 460px), 100%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--dialog-radius, var(--radius-panel));
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.ba-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ba-dialog__head h2 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.35; }
+.ba-dialog__body { margin: 12px 0 18px; color: var(--ink-read); font-size: 13.5px; line-height: 1.75; }
+.ba-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.ba-dialog--danger .ba-tag { color: var(--bad-ink); }
+.ba-dialog--danger .ba-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--pink-500); }
+
+/* 顶部居中灵动胶囊通知（与 Baka Mail / ID / Colab 统一） */
+.ba-toast {
+  --notice-dot: var(--blue-400);
+  --notice-halo: var(--blue-50);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.55;
+  transition: background-color var(--t-std) var(--ease);
+}
+.ba-toast i {
+  position: relative;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--notice-dot);
+  box-shadow: 0 0 0 4px var(--notice-halo);
+  transition: background-color var(--t-std) var(--ease), box-shadow var(--t-std) var(--ease);
+}
+.ba-toast--ok { --notice-dot: var(--good); --notice-halo: var(--good-bg); }
+.ba-toast--warn { --notice-dot: var(--warn); --notice-halo: var(--warn-bg); }
+.ba-toast--error { --notice-dot: var(--bad-ink); --notice-halo: var(--bad-bg); }
+.ba-toast--ok i::after, .ba-toast--error i::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--notice-dot);
+  opacity: .35;
+  animation: ba-pulse 2.4s var(--ease) infinite;
+}
+.ba-toast button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), transform 450ms var(--spring);
+}
+.ba-toast button:hover { background: var(--chip); color: var(--ink); }
+.ba-toast button:active { transform: scale(.9); }
+
+/* 空状态：简洁一句话 */
+.ba-empty { display: grid; justify-items: center; gap: 12px; padding: var(--space-8) var(--space-4); text-align: center; }
+.ba-empty p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+/* 加载：三个小圆点依次轻跳（蓝、粉、蓝） */
+.ba-loader { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 28px; }
+.ba-loader i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--blue-400); animation: ba-hop 1.2s var(--ease) infinite; }
+.ba-loader i:nth-child(2) { background: var(--pink-400); animation-delay: .14s; }
+.ba-loader i:nth-child(3) { animation-delay: .28s; }
+@keyframes ba-hop { 0%, 60%, 100% { transform: translateY(0) scale(1); opacity: .55; } 28% { transform: translateY(-7px) scale(1.08); opacity: 1; } }
+@keyframes ba-pulse { 0% { transform: scale(.6); opacity: .5; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ba-loader i, .ba-toast i::after { animation: none; opacity: 1; }
+  .ba-switch::after, .ba-tabs__indicator, .ba-button, .ba-select, .ba-select::after { transition: none; }
+}

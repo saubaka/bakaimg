@@ -28,10 +28,10 @@
     };
     if (reduced() || !element.animate) { finish(); return; }
     if (!state.animations.length) {
-      // 浮层只做透明度和位移，结束后不留变换。
-      const frames = [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }];
-      const animation = element.animate(frames, { duration: 280, easing: 'cubic-bezier(.2,.78,.22,1)', fill: 'both' });
-      animation.pause(); animation.currentTime = open ? 0 : 280;
+      // 浮层（弹窗、通知）从下方一点、略小一点弹出来，带一点回弹；收起时同一段动画倒着放。结束后不留变换。
+      const frames = [{ opacity: 0, transform: 'translateY(14px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }];
+      const animation = element.animate(frames, { duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'both' });
+      animation.pause(); animation.currentTime = open ? 0 : 500;
       state.animations.push(animation);
     }
     state.animations.forEach(animation => { animation.playbackRate = open ? 1 : -1; animation.play(); });

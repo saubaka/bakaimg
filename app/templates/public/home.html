@@ -1,121 +1,66 @@
 {% extends "layouts/site.html" %}
 {% from 'components/media.html' import picture %}
-{% from 'components/macros.html' import empty_art, icon %}
+{% from 'components/macros.html' import icon %}
 {% block title %}{{ site_name }}｜首页{% endblock %}
 {% block content %}
   {% set signed_in = current_user.is_authenticated %}
-  {% set signed_in = current_user.is_authenticated %}
   <div class="page-shell home-page">
 
-    {# 一、首屏：左边说明，右边是一个窗口，里面斜放的照片墙自己缓缓滚动 #}
     <section class="home-hero">
       <div class="home-hero__copy" data-reveal>
-        <div class="home-hero__badges"><span class="ba-badge">公开图床</span></div>
         <h1>图片放这儿，<br>分享更省心。</h1>
-        <p>上传图片就能拿到链接，还能整理成相册；公开的图片会出现在发现页，大家都可以浏览和收藏。</p>
+        <p>公开图床，上传就有链接。</p>
         <div class="hero-actions">
           {% if signed_in %}
-            <a class="ba-button" href="{{ url_for('public.dashboard') }}">进入仪表盘</a>
+            <a class="ba-button" href="{{ url_for('public.dashboard') }}">进入仪表盘{{ icon('arrow') }}</a>
           {% else %}
-            <a class="ba-button" href="{{ url_for('auth.login') }}">登录</a>
-            <a class="ba-button ba-button--soft" href="{{ url_for('auth.register') }}">创建账号</a>
+            <a class="ba-button" href="{{ url_for('auth.login') }}">登录{{ icon('arrow') }}</a>
+            <a class="home-text-link" href="{{ url_for('auth.register') }}">创建账号</a>
           {% endif %}
         </div>
-        <ul class="home-hero__facts" aria-label="特点">
-          <li>{{ icon('check') }}<span>支持 JPEG、PNG、WebP、GIF</span></li>
-          <li>{{ icon('check') }}<span>每张图都有原图链接和分享页</span></li>
-          <li>{{ icon('check') }}<span>公开、仅链接可见、仅自己可见，随时可改</span></li>
-        </ul>
       </div>
-      <div class="photo-window" data-reveal role="img" aria-label="最近分享的图片在窗口里缓缓滚动">
-        <div class="photo-wall">
-          {% if wall_columns %}
-            {% for column in wall_columns %}
-              <div class="photo-col photo-col--{{ loop.index }}">
-                {% for copy in (0, 1) %}
-                  {% for item in column %}
-                    <figure class="wall-photo wall-photo--{{ item.ratio }}"{% if copy %} aria-hidden="true"{% endif %}>{{ picture(item.image, href=url_for('public.share_image', public_id=item.image.public_id), eager=(copy == 0 and loop.index <= 2)) }}</figure>
+      <div class="photo-window" data-reveal role="img" aria-label="最近分享的图片缓缓滚动">
+        <div class="photo-window__stage">
+          <div class="photo-wall">
+            {% if wall_columns %}
+              {% for column in wall_columns %}
+                <div class="photo-col photo-col--{{ loop.index }}">
+                  {% for copy in (0, 1) %}
+                    {% for item in column %}
+                      <figure class="wall-photo wall-photo--{{ item.ratio }}"{% if copy %} aria-hidden="true"{% endif %}>{{ picture(item.image, href=url_for('public.share_image', public_id=item.image.public_id), eager=(copy == 0 and loop.index <= 2)) }}</figure>
+                    {% endfor %}
                   {% endfor %}
-                {% endfor %}
-              </div>
-            {% endfor %}
-          {% else %}
-            {% for column in range(3) %}
-              <div class="photo-col photo-col--{{ column + 1 }}">
-                {% for copy in (0, 1) %}
-                  {% for row in range(4) %}
-                    <figure class="wall-photo wall-photo--{{ ['tall', 'square', 'wide'][(column + row) % 3] }} wall-photo--blank wall-photo--tone-{{ (column + row) % 3 }}"{% if copy %} aria-hidden="true"{% endif %}></figure>
+                </div>
+              {% endfor %}
+            {% else %}
+              {% for column in range(3) %}
+                <div class="photo-col photo-col--{{ column + 1 }}">
+                  {% for copy in (0, 1) %}
+                    {% for row in range(4) %}
+                      <figure class="wall-photo wall-photo--{{ ['tall', 'square', 'wide'][(column + row) % 3] }} wall-photo--blank"{% if copy %} aria-hidden="true"{% endif %}>{{ icon('image') }}</figure>
+                    {% endfor %}
                   {% endfor %}
-                {% endfor %}
-              </div>
-            {% endfor %}
-          {% endif %}
+                </div>
+              {% endfor %}
+            {% endif %}
+          </div>
         </div>
-        {% if not wall_columns %}<p class="photo-window__empty ba-badge">还没有公开图片</p>{% endif %}
       </div>
     </section>
 
-    {# 二、站点现在：大数字从 0 数到真实数字，旁边是近 14 天每天新增的公开图片 #}
-    {% set chart = overview.chart %}
-    <section class="home-section" aria-label="站点现在">
-      <div class="section-head" data-reveal><h2 class="ba-heading">站点现在</h2></div>
-      <div class="stat-board">
-        <div class="stat-figures">
-          <div class="stat-figure"><strong class="stat-figure__value" data-count-to="{{ overview.images }}">{{ overview.images }}</strong><span class="stat-figure__label">公开图片</span><small>大家分享的画面</small></div>
-          <div class="stat-figure"><strong class="stat-figure__value" data-count-to="{{ overview.albums }}">{{ overview.albums }}</strong><span class="stat-figure__label">公开相册</span><small>整理好的图片集</small></div>
-          <div class="stat-figure"><strong class="stat-figure__value" data-count-to="{{ overview.creators }}">{{ overview.creators }}</strong><span class="stat-figure__label">分享的人</span><small>发布过公开图片</small></div>
-          <div class="stat-figure"><strong class="stat-figure__value" data-count-to="{{ overview.views }}">{{ overview.views }}</strong><span class="stat-figure__label">浏览次数</span><small>公开图片被看过</small></div>
-        </div>
-        <article class="stat-chart" data-reveal>
-          <header class="stat-chart__head"><h3>近 {{ chart.days }} 天新增公开图片</h3><span class="ba-badge">共 {{ chart.total }} 张</span></header>
-          <svg class="line-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="近 {{ chart.days }} 天每天新增的公开图片数量，共 {{ chart.total }} 张，单日最多 {{ chart.peak }} 张">
-            <text class="line-chart__peak" x="12" y="16">单日最多 {{ chart.peak }} 张</text>
-            <path class="line-chart__line" d="{{ chart.path }}"/>
-            {% for point in chart.points %}
-              <circle class="line-chart__dot{% if loop.last %} is-latest{% endif %}" cx="{{ point.x }}" cy="{{ point.y }}" r="{{ 5 if loop.last else 3.5 }}"><title>{{ point.label }}：{{ point.count }} 张</title></circle>
-            {% endfor %}
-            {% for index in chart.ticks %}
-              {% set point = chart.points[index] %}
-              <text class="line-chart__tick" x="{{ point.x }}" y="{{ chart.height - 10 }}" text-anchor="{{ 'start' if loop.first else ('end' if loop.last else 'middle') }}">{{ point.short }}</text>
-            {% endfor %}
-            {% set last = chart.points[-1] %}
-            <text class="line-chart__value" x="{{ last.x }}" y="{{ last.y - 12 }}" text-anchor="end">{{ last.count }}</text>
-          </svg>
-        </article>
-      </div>
-    </section>
-
-    {# 三、能做什么：只挑几项介绍，大小一样的方形圆角卡片 #}
-    <section class="home-section" aria-label="能做什么">
-      <div class="section-head" data-reveal><h2 class="ba-heading">能做什么</h2></div>
-      <div class="square-grid">
-        <article class="square-card" data-reveal>
-          <span class="square-card__icon" aria-hidden="true">{{ icon('image') }}</span>
-          <h3>图库</h3>
-          <p>按状态筛选，回收站里随时可以恢复。</p>
-        </article>
-        <article class="square-card" data-reveal>
-          <span class="square-card__icon" aria-hidden="true">{{ icon('album') }}</span>
-          <h3>相册</h3>
-          <p>勾选图片、调整顺序，删相册不删图。</p>
-        </article>
-        <article class="square-card" data-reveal>
-          <span class="square-card__icon" aria-hidden="true">{{ icon('heart') }}</span>
-          <h3>收藏</h3>
-          <p>原页面一点就收藏，随时回头找。</p>
-        </article>
-        <article class="square-card" data-reveal>
-          <span class="square-card__icon" aria-hidden="true">{{ icon('search') }}</span>
-          <h3>发现</h3>
-          <p>搜标题、作者或描述，按时间或热度排序。</p>
-        </article>
+    <section class="section-block" aria-label="站点数据" data-reveal>
+      <div class="figures">
+        <div class="figure"><strong data-count-to="{{ overview.images }}">{{ overview.images }}</strong><span>公开图片</span></div>
+        <div class="figure"><strong data-count-to="{{ overview.albums }}">{{ overview.albums }}</strong><span>公开相册</span></div>
+        <div class="figure"><strong data-count-to="{{ overview.creators }}">{{ overview.creators }}</strong><span>分享的人</span></div>
+        <div class="figure"><strong data-count-to="{{ overview.views }}">{{ overview.views }}</strong><span>浏览次数</span></div>
       </div>
     </section>
 
     {% if featured_albums %}
-      <section class="home-section" aria-label="精选相册">
-        <div class="section-head" data-reveal><h2 class="ba-heading">精选相册</h2></div>
-        <div class="tile-grid tile-grid--four">
+      <section class="section-block" aria-label="精选相册">
+        <div class="section-head"><h2>精选相册</h2><a href="{{ url_for('public.discover') }}">去发现</a></div>
+        <div class="tile-grid">
           {% for album in featured_albums %}
             <article class="tile album-tile" data-reveal>
               <div class="album-cover">{% if album.cover_image %}{{ picture(album.cover_image, href=url_for('public.album_detail', public_id=album.public_id)) }}{% else %}<a href="{{ url_for('public.album_detail', public_id=album.public_id) }}" aria-label="{{ album.title }}">{{ icon('album') }}</a>{% endif %}</div>
@@ -125,51 +70,5 @@
         </div>
       </section>
     {% endif %}
-
-    {# 六、常见问题 #}
-    <section class="home-section" aria-label="常见问题">
-      <div class="section-head" data-reveal><h2 class="ba-heading">常见问题</h2></div>
-      <div class="faq-grid">
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-1"><span>支持哪些图片格式？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-1" role="region" inert><div><p>JPEG、PNG、WebP 和 GIF。上传时会先真实解码，格式不对或文件损坏会直接提示。</p></div></div>
-        </div>
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-2"><span>别人默认能看到我的图片吗？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-2" role="region" inert><div><p>不能。新图片默认仅自己可见，选择“通过链接分享”或“公开展示”之后才会被别人看到。</p></div></div>
-        </div>
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-3"><span>删除后还能找回吗？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-3" role="region" inert><div><p>移入回收站的图片可以恢复，但仍占用空间；在回收站里永久删除后无法恢复。</p></div></div>
-        </div>
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-4"><span>图片会被改动吗？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-4" role="region" inert><div><p>会重新编码并清除拍摄位置等附带信息，同时生成缩略图，原图链接和分享页都可以复制。</p></div></div>
-        </div>
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-5"><span>可以用程序批量上传吗？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-5" role="region" inert><div><p>可以。创建应用钥匙后，让程序带着钥匙调用上传接口，完整钥匙只显示一次。</p></div></div>
-        </div>
-        <div class="faq" data-faq data-reveal>
-          <button class="faq__q" type="button" aria-expanded="false" aria-controls="faq-answer-6"><span>我的数据存在哪里？</span><i class="faq__mark" aria-hidden="true"></i></button>
-          <div class="faq__a" id="faq-answer-6" role="region" inert><div><p>保存在运行 baka图床 的服务器上，不会同步给任何第三方服务；具体收集哪些信息，见页尾的隐私条款。</p></div></div>
-        </div>
-      </div>
-    </section>
-
-    {# 七、行动卡 #}
-    <section class="home-section" aria-label="开始使用">
-      <div class="cta-card" data-reveal>
-        <div><h2 class="ba-heading">现在就开始</h2><p>{{ '回到仪表盘，继续整理你的图片吧。' if signed_in else '创建账号，把第一张图片放进来。' }}</p></div>
-        <div class="hero-actions">
-          {% if signed_in %}
-            <a class="ba-button" href="{{ url_for('public.dashboard') }}">进入仪表盘</a>
-          {% else %}
-            <a class="ba-button" href="{{ url_for('auth.register') }}">创建账号</a>
-            <a class="ba-button ba-button--soft" href="{{ url_for('auth.login') }}">登录</a>
-          {% endif %}
-        </div>
-      </div>
-    </section>
   </div>
 {% endblock %}

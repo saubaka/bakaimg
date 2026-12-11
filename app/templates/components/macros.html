@@ -20,24 +20,15 @@
   </label>
 {%- endmacro %}
 
-{# 空状态插画：与设计系统的信封同一套形状，换成相框，属于新增。页面的内容安全策略不允许行内样式，颜色走类名。 #}
-{% macro empty_art() -%}
-  <svg viewBox="0 0 104 88" aria-hidden="true" focusable="false">
-    <rect class="art-sky-200" x="8" y="10" width="88" height="68" rx="22"/>
-    <path class="art-sky-100" d="M8 56 34 36a14 14 0 0 1 17 0l15 11 8-6a14 14 0 0 1 17 1l5 4v8a22 22 0 0 1-22 22H30A22 22 0 0 1 8 74z"/>
-    <circle class="art-butter-300" cx="70" cy="30" r="8"/>
-    <circle class="art-ink" cx="42" cy="62" r="2.4"/>
-    <circle class="art-ink" cx="62" cy="62" r="2.4"/>
-    <path class="art-smile" d="M47 67q5 4 10 0"/>
-    <circle class="art-peach-300" cx="34" cy="68" r="3.4"/>
-    <circle class="art-peach-300" cx="70" cy="68" r="3.4"/>
-  </svg>
+{# 数字：数值在上、名称在下，没有外框（读不到时传 none，显示“未提供”）。 #}
+{% macro stat(label, value, hint='', icon_name='', tone='', key='') -%}
+  <div class="figure{{ ' is-alert' if tone == 'alert' }}{{ ' is-unavailable' if value is none }}">
+    <strong{% if key %} data-library-stat="{{ key }}"{% endif %}>{{ '未提供' if value is none else value }}</strong>
+    <span>{{ label }}</span>
+  </div>
 {%- endmacro %}
 
-{# 统计卡片：label 是名称，value 是数值（读不到时传 none，显示“未提供”）。 #}
-{% macro stat(label, value, hint, icon_name='image', tone='', key='') -%}
-  <article class="ba-stat{{ ' ba-stat--' ~ tone if tone }}{{ ' is-unavailable' if value is none }}">
-    <span class="ba-stat__icon" aria-hidden="true">{{ icon(icon_name) }}</span>
-    <div class="ba-stat__body"><small>{{ label }}</small><strong{% if key %} data-library-stat="{{ key }}"{% endif %}>{{ '未提供' if value is none else value }}</strong><span class="ba-stat__hint">{{ hint }}</span></div>
-  </article>
+{# 加载：三个小圆点依次轻轻跳起 #}
+{% macro loader(label='正在读取') -%}
+  <div class="ba-loader" role="status" aria-label="{{ label }}"><i></i><i></i><i></i></div>
 {%- endmacro %}

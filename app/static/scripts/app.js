@@ -262,16 +262,6 @@
     }, { signal });
   }
 
-  document.querySelectorAll("[data-faq]").forEach((item) => {
-    const button = item.querySelector(".faq__q"), panel = item.querySelector(".faq__a");
-    button?.addEventListener("click", () => {
-      const open = !item.classList.contains("is-open");
-      item.classList.toggle("is-open", open);
-      button.setAttribute("aria-expanded", String(open));
-      if (panel) panel.inert = !open;
-    }, { signal });
-  });
-
   document.querySelectorAll("[data-copy-button]").forEach((button) => {
     button.addEventListener("click", async () => {
       const input = button.closest(".copy-field")?.querySelector("[data-copy-source]");
@@ -285,11 +275,36 @@
         try { copied = document.execCommand("copy"); } catch (__) { copied = false; }
       }
       button.textContent = copied ? "已复制" : "已选中";
+      window.BakaUI.notifications?.notify(copied ? "已复制链接。" : "已选中链接。", "success");
+      // 复制成功时按钮轻轻弹一下（样式里的 .is-copied）。
+      button.classList.remove("is-copied");
+      void button.offsetWidth;
+      button.classList.add("is-copied");
       window.setTimeout(() => {
         button.textContent = "复制";
+        button.classList.remove("is-copied");
       }, 1400);
     });
   });
+
+  // 拦截浏览器原生校验气泡，改为统一顶部原生胶囊通知并标记字段
+  let invalidNotifiedAt = 0;
+  document.addEventListener("invalid", (event) => {
+    const control = event.target;
+    if (!(control instanceof HTMLElement) || !control.closest("form")) return;
+    event.preventDefault();
+    control.setAttribute("aria-invalid", "true");
+    control.addEventListener("input", () => control.setAttribute("aria-invalid", "false"), { once: true, signal });
+    const now = performance.now();
+    if (now - invalidNotifiedAt < 180) return;
+    invalidNotifiedAt = now;
+    control.focus({ preventScroll: true });
+    const label = control.closest(".ba-field")?.querySelector("span, label")?.textContent?.trim();
+    const message = control.validity?.valueMissing && label
+      ? `请填写${label}。`
+      : (control.validationMessage || "请检查填写内容。");
+    window.BakaUI.notifications?.notify(message, "error");
+  }, { capture: true, signal });
 
   const bindConfirmForms = (scope = document) => {
     scope.querySelectorAll("form[data-confirm]").forEach((form) => {

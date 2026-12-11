@@ -4,22 +4,30 @@
 {% block admin_title %}维护中心{% endblock %}
 {% block admin_content %}
 
-  <section class="metric-grid">
-    {{ stat('数据状态', diagnostics.database|health, '版本记录 ' ~ (diagnostics.migration or '未知'), 'database') }}
-    {{ stat('图片完整性', diagnostics.media_status|health, diagnostics.media_records ~ ' 项 · 缺失 ' ~ diagnostics.media_missing ~ ' · 游离 ' ~ diagnostics.media_untracked, 'check') }}
-    {{ stat('本地备份', backups|length, '自动保留最近 20 份系统备份', 'album') }}
-    {{ stat('磁盘可用', format_bytes(disk.free), '总容量 ' ~ format_bytes(disk.total), 'database') }}
+  <section class="admin-figures">
+    <div class="figures">
+      {{ stat('数据状态', diagnostics.database|health) }}
+      {{ stat('图片完整性', diagnostics.media_status|health) }}
+      {{ stat('备份', backups|length) }}
+      {{ stat('磁盘可用', format_bytes(disk.free)) }}
+    </div>
+    <div class="figures figures--compact">
+      {{ stat('版本记录', diagnostics.migration or '未知') }}
+      {{ stat('图片记录', diagnostics.media_records) }}
+      {{ stat('缺失', diagnostics.media_missing) }}
+      {{ stat('游离', diagnostics.media_untracked) }}
+      {{ stat('磁盘总量', format_bytes(disk.total)) }}
+    </div>
   </section>
 
   <div class="admin-two-column">
     <section class="ba-panel">
-      <div class="section-heading"><h2 class="ba-heading">维护模式</h2></div>
-      <p class="muted ba-lead">开启后前台会暂时停下，后台和登录仍然可以使用。</p>
+      <h2 class="ba-heading">维护模式</h2>
       <form method="post" action="{{ url_for('admin.update_maintenance') }}" class="stack-form">
         {{ maintenance_form.hidden_tag() }}
         <label class="setting-toggle">
           {{ maintenance_form.enabled(class_='u-switch-input') }}<span class="ba-switch" aria-hidden="true"></span>
-          <span><strong>{{ maintenance_form.enabled.label.text }}</strong><small>给访客显示一条简单的维护提示</small></span>
+          <span><strong>{{ maintenance_form.enabled.label.text }}</strong></span>
         </label>
         <label class="ba-field">{{ maintenance_form.message.label }}{{ maintenance_form.message(maxlength=160) }}</label>
         {{ maintenance_form.submit(class_="ba-button") }}
@@ -27,24 +35,22 @@
     </section>
 
     <section class="ba-panel">
-      <div class="section-heading"><h2 class="ba-heading">创建一份备份</h2></div>
-      <p class="muted ba-lead">备份会带上图片和必要的内容，并先检查是否完整；配置、日志和未显示的钥匙不会放进去。</p>
+      <h2 class="ba-heading">新建备份</h2>
       <form method="post" action="{{ url_for('admin.create_backup_admin') }}">
         {{ empty_form.hidden_tag() }}
-        <button class="ba-button" type="submit">创建并立即验证</button>
+        <button class="ba-button" type="submit">创建并验证</button>
       </form>
     </section>
   </div>
 
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">备份文件</h2></div>
+    <h2 class="ba-heading">备份文件</h2>
     <div class="event-list">
       {% for backup in backups %}
         <article>
-          <i></i>
           <span>
             <strong>{{ backup.name }}</strong>
-            <small>{{ format_bytes(backup.size) }} · 可随时检查</small>
+            <small>{{ format_bytes(backup.size) }}</small>
           </span>
           <form method="post" action="{{ url_for('admin.verify_backup_admin', archive_name=backup.name) }}">
             {{ empty_form.hidden_tag() }}
@@ -52,17 +58,16 @@
           </form>
         </article>
       {% else %}
-        <article><i></i><span><strong>还没有备份</strong><small>创建后会在这里显示并可重复验证</small></span></article>
+        <article><span><strong>还没有备份</strong></span></article>
       {% endfor %}
     </div>
   </section>
 
   <section class="ba-panel">
-    <div class="section-heading"><h2 class="ba-heading">最近的维护</h2></div>
+    <h2 class="ba-heading">维护记录</h2>
     <div class="event-list">
       {% for record in records %}
         <article>
-          <i></i>
           <span>
             <strong>{{ record.action|operation_action }} · {{ record.status|operation_status }}</strong>
             <small>{{ record.summary }}{% if record.archive_name %} · {{ record.archive_name }}{% endif %}</small>
@@ -70,7 +75,7 @@
           <small>{{ record.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
         </article>
       {% else %}
-        <article><i></i><span><strong>暂无维护记录</strong><small>维护、备份和检查会写入这里</small></span></article>
+        <article><span><strong>暂无记录</strong></span></article>
       {% endfor %}
     </div>
   </section>

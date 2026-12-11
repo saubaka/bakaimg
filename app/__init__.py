@@ -331,9 +331,11 @@ def _setup_redirect():  # type: ignore[no-untyped-def]
         in {
             "static",
             "setup.index",
+            "setup.refresh_human_check",
             "public.healthcheck",
             "public.readiness_check",
         }
+        or current_user.is_authenticated
         or not setup_needed()
     ):
         return None

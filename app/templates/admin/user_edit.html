@@ -9,13 +9,12 @@
       {{ form.hidden_tag() }}
       <label class="ba-field">{{ form.display_name.label }}{{ form.display_name() }}</label>
       <label class="ba-field">{{ form.email.label }}{{ form.email(type="email") }}</label>
-      <label class="ba-field" for="{{ form.status.id }}">{{ form.status.label.text }}<span class="u-select"><select class="ba-input" id="{{ form.status.id }}" name="{{ form.status.name }}"><option value="active" {{ 'selected' if form.status.data == 'active' }}>有效</option><option value="disabled" {{ 'selected' if form.status.data == 'disabled' }}>停用</option></select></span><small class="ba-lead">可以启用或停用账号</small></label>
-      <label class="ba-field">{{ form.storage_quota_mb.label }}{{ form.storage_quota_mb() }}<small class="ba-lead">已使用 {{ format_bytes(used_bytes) }}</small></label>
-      <label class="ba-field">{{ form.image_quota_count.label }}{{ form.image_quota_count() }}<small class="ba-lead">已使用 {{ used_count }} 张</small></label>
+      <label class="ba-field" for="{{ form.status.id }}">{{ form.status.label.text }}<span class="u-select"><select class="ba-input" id="{{ form.status.id }}" name="{{ form.status.name }}"><option value="active" {{ 'selected' if form.status.data == 'active' }}>有效</option><option value="disabled" {{ 'selected' if form.status.data == 'disabled' }}>停用</option></select></span></label>
+      <label class="ba-field">{{ form.storage_quota_mb.label }}{{ form.storage_quota_mb() }}<small class="ba-field__hint">已用 {{ format_bytes(used_bytes) }}</small></label>
+      <label class="ba-field">{{ form.image_quota_count.label }}{{ form.image_quota_count() }}<small class="ba-field__hint">已用 {{ used_count }} 张</small></label>
       <fieldset class="form-span role-fieldset"><legend>{{ form.role_ids.label.text }}</legend>{{ check_choices(form.role_ids) }}</fieldset>
       {% for field in form if field.errors %}{% for error in field.errors %}<small class="ba-field__error form-span">{{ error }}</small>{% endfor %}{% endfor %}
       <div class="form-span">{{ form.submit(class="ba-button") }}</div>
     </form>
-    <div class="ba-block security-note"><p class="ba-lead">最后一个有效超级管理员无法被停用，也无法移除超级管理员角色。</p></div>
   </section>
 {% endblock %}

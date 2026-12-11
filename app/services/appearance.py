@@ -8,9 +8,9 @@ PAGE_TRANSITION_CHOICES = (
 )
 PAGE_TRANSITION_VALUES = frozenset(value for value, _label in PAGE_TRANSITION_CHOICES)
 PAGE_TRANSITION_COLOR_DEFAULTS = {
-    "page_transition_color_start": "#eaf6ff",
-    "page_transition_color_middle": "#f9fbff",
-    "page_transition_color_end": "#fceef6",
+    "page_transition_color_start": "#eaf4fc",
+    "page_transition_color_middle": "#f8f6f7",
+    "page_transition_color_end": "#fdeef3",
 }
 
 DIALOG_STYLE_CHOICES = (
@@ -32,8 +32,8 @@ DIALOG_SHADOW_VALUES = frozenset(value for value, _label in DIALOG_SHADOW_CHOICE
 DIALOG_APPEARANCE_DEFAULTS = {
     "dialog_style": "soft",
     "dialog_color_start": "#ffffff",
-    "dialog_color_end": "#fff1f7",
-    "dialog_accent": "#7eaed0",
+    "dialog_color_end": "#fef7fa",
+    "dialog_accent": "#8cc2ee",
     "dialog_radius": "30",
     "dialog_width": "510",
     "dialog_backdrop_blur": "6",

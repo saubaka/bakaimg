@@ -31,12 +31,12 @@
         if (controller.signal.aborted) return;
         tile.remove();
         const count = document.querySelector('[data-favorites-count]');
-        if (count) count.textContent = document.querySelectorAll('.favorite-tile').length + ' 张喜欢的图片';
+        if (count) count.textContent = document.querySelectorAll('.favorite-tile').length + ' 张';
         const empty = document.querySelector('[data-favorites-empty]');
         if (empty && !document.querySelector('.favorite-tile')) { empty.hidden = false; window.BakaUI.motion.prepare(empty); }
       }
     } catch (failure) {
-      if (!controller.signal.aborted) { button.textContent = idleLabel; error.hidden = false; error.textContent = '未能保存，请再试一次。'; }
+      if (!controller.signal.aborted) { button.textContent = idleLabel; error.hidden = false; error.textContent = '未能保存，请再试一次。'; window.BakaUI.notifications?.notify('未能保存，请再试一次。', 'error'); }
     } finally {
       if (requests.get(form) === controller) { requests.delete(form); button.disabled = false; button.setAttribute('aria-busy', 'false'); }
     }

@@ -4,7 +4,7 @@
 {% block admin_content %}
   <form class="ba-panel dialog-appearance-settings" method="post" data-dialog-appearance-settings>
     {{ form.hidden_tag() }}
-    <div class="section-heading"><div><h2 class="ba-heading">全站弹窗主题</h2><p class="ba-lead">弹窗外观由设计系统统一。样式、颜色、圆角、宽度、阴影和背景模糊可以保存，但暂不改变弹窗的显示。</p></div></div>
+    <h2 class="ba-heading">弹窗主题</h2>
     <div class="dialog-style-grid">
       {% for option in form.dialog_style %}
         {% set style = option.data %}

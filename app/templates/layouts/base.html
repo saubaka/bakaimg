@@ -20,25 +20,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#f6faff">
+    <meta name="theme-color" content="#f8f6f7">
     <meta name="description" content="{{ site_tagline }}">
     <script src="{{ url_for('static', filename='scripts/transition-bootstrap.js', v=app_version) }}"></script>
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/window.svg', v=app_version) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='design/bakamail-admin-v5/tokens.css', v=app_version) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='design/bakamail-admin-v5/components/bundle.css', v=app_version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='design/baka-soft/tokens.css', v=app_version) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='design/baka-soft/components/bundle.css', v=app_version) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/base.css', v=app_version) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/site.css', v=app_version) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/admin.css', v=app_version) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/overlays.css', v=app_version) }}">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    {% block head %}{% endblock %}
   </head>
   <body class="ba-root {% block body_class %}{% endblock %}">
+    <div class="app-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="load-line" aria-hidden="true"><span class="load-line__run"></span><span class="load-line__fill"></span></div>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
     {% block body %}{% endblock %}
-    <div class="toast-region" data-toast-region aria-label="通知">
+    <div id="toast-region" class="toast-region" data-toast-region aria-label="通知">
       {% for category, message in get_flashed_messages(with_categories=true) %}
-        <div class="ba-toast{{ ' ba-toast--ok' if category == 'success' }}{{ ' ba-toast--error' if category in ['error', 'warning'] }}" data-toast data-toast-category="{{ category }}" role="{{ 'alert' if category in ['error', 'warning'] else 'status' }}">{{ message }}</div>
+        <div class="ba-toast{{ ' ba-toast--ok' if category == 'success' }}{{ ' ba-toast--warn' if category == 'warning' }}{{ ' ba-toast--error' if category == 'error' }}" data-toast data-toast-category="{{ category }}" role="{{ 'alert' if category in ['error', 'warning'] else 'status' }}">{{ message }}</div>
       {% endfor %}
     </div>
     <dialog class="ba-dialog app-system-dialog" data-app-system-dialog aria-labelledby="app-system-dialog-title" aria-describedby="app-system-dialog-message">
@@ -64,5 +66,7 @@
     <script src="{{ url_for('static', filename='scripts/app.js', v=app_version) }}" defer></script>
     <script src="{{ url_for('static', filename='scripts/counters.js', v=app_version) }}" defer></script>
     <script src="{{ url_for('static', filename='scripts/shell.js', v=app_version) }}" defer></script>
+    <script src="{{ url_for('static', filename='scripts/admin-shell.js', v=app_version) }}" defer></script>
+    <script src="{{ url_for('static', filename='scripts/rail-indicator.js', v=app_version) }}" defer></script>
   </body>
 </html>

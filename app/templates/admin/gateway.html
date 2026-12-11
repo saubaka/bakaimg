@@ -1,59 +1,39 @@
 {% extends "layouts/admin.html" %}
-{% from "components/macros.html" import icon %}
 {% macro field_errors(field) -%}{% for error in field.errors %}<small class="ba-field__error">{{ error }}</small>{% endfor %}{%- endmacro %}
 {% block title %}{{ system_name }}｜后台｜登录连接{% endblock %}
 {% block admin_title %}外部登录{% endblock %}
 {% block admin_content %}
-  <section class="admin-page-heading gateway-page-heading">
-    <div>
-      <h2 class="ba-heading">登录连接</h2>
-      <p class="ba-lead">这里管理可选的其他登录方式，本站的账号登录不受影响。</p>
-    </div>
-    {% if configured and not bound %}<a class="ba-button" href="{{ url_for('gateway.login', intent='link_admin', next=url_for('admin.gateway_settings')) }}">先绑定当前管理员</a>{% endif %}
-  </section>
-
-  <section class="gateway-binding-card ba-panel" data-reveal>
-    <span class="ba-stat__icon">{{ icon('person') }}</span>
-    <div>
-      <h2 class="ba-heading">{{ '外部登录已就绪' if enabled else ('等待管理员绑定' if configured else '还没有添加方式') }}</h2>
-      <p class="ba-lead">{{ ('已绑定外部账号，前台与后台可以使用它。') if bound else ('验证后可以把它绑定到当前管理员。' if configured else '如果需要其他入口，可以在这里添加登录方式。') }}</p>
-    </div>
+  <section class="gateway-binding-card" data-reveal>
+    <h2 class="ba-heading">{{ '外部登录已就绪' if enabled else ('等待管理员绑定' if configured else '还没有添加登录方式') }}</h2>
     <span class="ba-badge {{ 'ba-badge--ok' if enabled }}">{{ '运行中' if enabled else '未启用' }}</span>
+    {% if configured and not bound %}<a class="ba-button" href="{{ url_for('gateway.login', intent='link_admin', next=url_for('admin.gateway_settings')) }}">绑定当前管理员</a>{% endif %}
+    {% if bound %}<form method="post" action="{{ url_for('admin.gateway_unlink') }}" data-confirm="解除后这套登录方式不会再识别当前管理员，确定继续吗？">{{ delete_form.hidden_tag() }}<button class="ba-button ba-button--soft" type="submit">解除绑定</button></form>{% endif %}
   </section>
 
   <section class="gateway-connection-section" data-gateway-connection-editor data-editor-start-open="{{ 'true' if connection_form.errors else 'false' }}">
     {% if configuration %}
-      <article class="gateway-connection-card ba-panel" data-reveal>
-        <div class="gateway-connection-card__identity">
-          <span class="ba-stat__icon">{{ icon('person') }}</span>
-          <div><h2 class="ba-heading">外部账号</h2><p class="ba-lead">可选的前台与后台登录入口</p></div>
-        </div>
+      <article class="gateway-connection-card" data-reveal>
         <dl class="gateway-connection-card__facts">
           <div><dt>服务地址</dt><dd>{{ configuration.issuer }}</dd></div>
           <div><dt>应用编号</dt><dd>{{ configuration.client_id }}</dd></div>
           <div><dt>返回地址</dt><dd>{{ callback_url }}</dd></div>
         </dl>
-        {% if discovery_error %}<div class="gateway-connection-result is-error ba-block"><span class="ba-badge ba-badge--alert">实时验证未通过</span><p>{{ discovery_error }}</p></div>{% endif %}
+        {% if discovery_error %}<div class="gateway-connection-result is-error"><span class="ba-badge ba-badge--alert">验证未通过</span><p>{{ discovery_error }}</p></div>{% endif %}
         <footer class="gateway-connection-card__actions">
           <span class="ba-badge {{ 'ba-badge--alert' if discovery_error else 'ba-badge--ok' }}">{{ '验证失败' if discovery_error else '连接正常' }}</span>
-          <button class="ba-button ba-button--soft" type="button" data-gateway-editor-toggle aria-expanded="false" aria-controls="gateway-connection-editor-panel">编辑连接</button>
+          <button class="ba-button ba-button--soft" type="button" data-gateway-editor-toggle aria-expanded="false" aria-controls="gateway-connection-editor-panel">编辑</button>
           <form method="post" action="{{ url_for('admin.gateway_connection_delete') }}" data-confirm="将删除这套登录方式和当前绑定，确定继续吗？">{{ delete_form.hidden_tag() }}<button class="ba-button ba-button--danger" type="submit">删除</button></form>
         </footer>
       </article>
     {% else %}
-      <button class="gateway-connection-card gateway-connection-card--empty ba-panel" type="button" data-gateway-editor-toggle aria-expanded="false" aria-controls="gateway-connection-editor-panel">
-        <span class="ba-stat__icon" aria-hidden="true">{{ icon('plus') }}</span>
-        <span class="gateway-connection-card__empty-copy"><strong>添加登录方式</strong><small>点击卡片展开设置。</small></span>
-        <span class="gateway-connection-card__empty-facts" aria-hidden="true"><i class="ba-badge">服务地址</i><i class="ba-badge">应用编号</i><i class="ba-badge">返回地址</i></span>
-      </button>
+      <p><button class="ba-button" type="button" data-gateway-editor-toggle aria-expanded="false" aria-controls="gateway-connection-editor-panel">添加登录方式</button></p>
     {% endif %}
 
     <section id="gateway-connection-editor-panel" class="gateway-connection-editor" data-gateway-editor-panel aria-hidden="true">
-      <div class="gateway-connection-editor__inner ba-panel">
+      <div class="gateway-connection-editor__inner">
         <header class="gateway-editor-heading">
-          <span class="ba-stat__icon" aria-hidden="true">{{ icon('arrow') }}</span>
-          <div><h2 class="ba-heading">{{ '编辑连接' if configuration else '添加连接' }}</h2></div>
-          <button class="ba-button ba-button--soft ba-button--icon" type="button" data-gateway-editor-close aria-label="关闭编辑面板">×</button>
+          <h2 class="ba-heading">{{ '编辑连接' if configuration else '添加连接' }}</h2>
+          <button class="ba-button ba-button--soft ba-button--icon" type="button" data-gateway-editor-close aria-label="关闭">×</button>
         </header>
         <form method="post" action="{{ url_for('admin.gateway_connection_save') }}" class="gateway-connection-form soft-form" novalidate>
           {{ connection_form.hidden_tag() }}
@@ -61,24 +41,11 @@
             <label class="ba-field"><span>{{ connection_form.issuer.label.text }}</span>{{ connection_form.issuer(autocomplete='url', placeholder='http://127.0.0.1:5100') }}{{ field_errors(connection_form.issuer) }}</label>
             <label class="ba-field"><span>{{ connection_form.client_id.label.text }}</span>{{ connection_form.client_id(autocomplete='off', spellcheck='false') }}{{ field_errors(connection_form.client_id) }}</label>
             <label class="ba-field"><span>{{ connection_form.client_secret.label.text }}</span>{{ connection_form.client_secret(autocomplete='new-password', placeholder=('留空则保留现有密钥' if configuration else '首次创建时必填')) }}{{ field_errors(connection_form.client_secret) }}</label>
-          <div class="gateway-readonly-field ba-field"><span>返回地址</span><code>{{ callback_url }}</code></div>
+            <div class="gateway-readonly-field ba-field"><span>返回地址</span><code>{{ callback_url }}</code></div>
           </div>
-          <div class="gateway-registration-note ba-block"><strong>应用资料在外部服务中维护</strong><span>这里仅保存连接所需的信息，本站账号仍然可以直接使用。</span></div>
-          <div class="gateway-editor-actions"><button class="ba-button ba-button--soft" type="button" data-gateway-editor-close>取消</button><button class="ba-button" type="submit">保存并验证连接</button></div>
+          <div class="gateway-editor-actions"><button class="ba-button ba-button--soft" type="button" data-gateway-editor-close>取消</button><button class="ba-button" type="submit">保存并验证</button></div>
         </form>
       </div>
     </section>
   </section>
-
-  {% if configured %}
-    <section class="gateway-binding-card gateway-binding-card--action ba-panel" data-reveal>
-      <span class="ba-stat__icon">{{ icon('person') }}</span>
-      <div><h2 class="ba-heading">{{ '管理员已经绑定' if bound else '绑定当前管理员' }}</h2><p class="ba-lead">{{ '重新绑定时可先解除当前账号。' if bound else '绑定后，管理员也可以使用这套登录方式。' }}</p></div>
-      {% if bound %}
-        <form method="post" action="{{ url_for('admin.gateway_unlink') }}" data-confirm="解除后这套登录方式不会再识别当前管理员，确定继续吗？">{{ delete_form.hidden_tag() }}<button class="ba-button ba-button--soft" type="submit">解除绑定</button></form>
-      {% else %}
-        <a class="ba-button" href="{{ url_for('gateway.login', intent='link_admin', next=url_for('admin.gateway_settings')) }}">绑定当前管理员</a>
-      {% endif %}
-    </section>
-  {% endif %}
 {% endblock %}

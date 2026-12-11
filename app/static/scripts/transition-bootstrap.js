@@ -18,12 +18,12 @@
   };
   Object.entries(timing).forEach(([name, value]) => root.style.setProperty(name, `${value}ms`));
   const colors = {
-    "--route-color-start": safeColor(root.dataset.transitionColorStart, "#eaf6ff"),
-    "--route-color-middle": safeColor(root.dataset.transitionColorMiddle, "#f9fbff"),
-    "--route-color-end": safeColor(root.dataset.transitionColorEnd, "#fceef6"),
+    "--route-color-start": safeColor(root.dataset.transitionColorStart, "#eaf4fc"),
+    "--route-color-middle": safeColor(root.dataset.transitionColorMiddle, "#f8f6f7"),
+    "--route-color-end": safeColor(root.dataset.transitionColorEnd, "#fdeef3"),
     "--dialog-color-start": safeColor(root.dataset.dialogColorStart, "#ffffff"),
-    "--dialog-color-end": safeColor(root.dataset.dialogColorEnd, "#fff1f7"),
-    "--dialog-accent": safeColor(root.dataset.dialogAccent, "#7eaed0"),
+    "--dialog-color-end": safeColor(root.dataset.dialogColorEnd, "#fef7fa"),
+    "--dialog-accent": safeColor(root.dataset.dialogAccent, "#8cc2ee"),
   };
   Object.entries(colors).forEach(([name, value]) => root.style.setProperty(name, value));
   const safeNumber = (value, fallback, minimum, maximum) => {

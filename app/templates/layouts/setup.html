@@ -1,5 +1,8 @@
 {% extends "layouts/base.html" %}
 {% block body_class %}setup-body{% endblock %}
-{% block body %}
-  <main id="main-content" class="setup-main">{% block content %}{% endblock %}</main>
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/setup.css', v=app_version) }}">
+    <script src="{{ url_for('static', filename='scripts/setup.js', v=app_version) }}" defer></script>
+    <script src="{{ url_for('static', filename='scripts/human-check.js', v=app_version) }}" defer></script>
 {% endblock %}
+{% block body %}{% block content %}{% endblock %}{% endblock %}

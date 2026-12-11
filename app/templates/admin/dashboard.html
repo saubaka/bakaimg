@@ -3,27 +3,33 @@
 {% block title %}{{ system_name }}｜后台｜仪表盘{% endblock %}
 {% block admin_title %}仪表盘{% endblock %}
 {% block admin_content %}
-  <section class="metric-grid">
-    {{ stat('图片总数', image_count, public_image_count ~ ' 张公开图片', 'image') }}
-    {{ stat('账号总数', user_count, active_session_count ~ ' 个活动会话', 'users') }}
-    {{ stat('收藏', favorite_count, active_token_count ~ ' 枚可用钥匙', 'heart') }}
-    {{ stat('图片大小', format_bytes(stored_bytes), '原图和预览图', 'database') }}
+  <section class="admin-figures">
+    <div class="figures">
+      {{ stat('图片总数', image_count) }}
+      {{ stat('账号总数', user_count) }}
+      {{ stat('收藏', favorite_count) }}
+      {{ stat('占用空间', format_bytes(stored_bytes)) }}
+    </div>
+    <div class="figures figures--compact">
+      {{ stat('公开图片', public_image_count) }}
+      {{ stat('活动会话', active_session_count) }}
+      {{ stat('可用钥匙', active_token_count) }}
+    </div>
   </section>
   <div class="admin-two-column">
     <section class="ba-panel">
-      <div class="section-heading"><h2 class="ba-heading">最近状态</h2></div>
+      <h2 class="ba-heading">最近状态</h2>
       <div class="event-list">
         {% for event in recent_events %}
           <article><i></i><span><strong>{{ event.message }}</strong><small>{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</small></span></article>
         {% else %}
-          <article><i></i><span><strong>还没有新的记录</strong><small>新的操作会显示在这里</small></span></article>
+          <article><span><strong>暂无记录</strong></span></article>
         {% endfor %}
       </div>
     </section>
     <section class="ba-panel">
-      <div class="section-heading"><h2 class="ba-heading">备份与恢复</h2></div>
-      <p class="ba-lead">保存当前图片和设置，或检查已有备份。</p>
-      <a class="ba-button ba-button--soft" href="{{ url_for('admin.operations') }}">管理备份</a>
+      <h2 class="ba-heading">备份</h2>
+      <p><a class="text-link" href="{{ url_for('admin.operations') }}">管理备份</a></p>
     </section>
   </div>
 {% endblock %}

@@ -1,0 +1,118 @@
+/* baka 柔和设计系统令牌（与 Baka Mail / Baka ID / Baka Colab 统一视觉体系）
+   配色严格限定四组：浅蓝、浅粉、暖调浅灰、白；正文为中性暖灰，不引入额外色相。
+   浅蓝代表选中、进行中与成功；浅粉代表留意、出错与危险。所有颜色、阴影、渐变与缓动只在这里定义。 */
+:root {
+  color-scheme: light;
+
+  /* 画布与表面 */
+  --bg: #f8f6f7;
+  --bg-top: #fcfbfb;
+  --bg-deep: #f2eff1;
+  --bg-2: var(--bg-deep);
+  --surface: #ffffff;
+  --surface-2: #faf8f9;
+  --chip: #f2eff1;
+  --line: #ece8ea;
+  --line-strong: #e1dcdf;
+  --line-2: var(--line-strong);
+  --card-line: #ebe6e9;
+
+  /* 文字：同色相暖灰由深到浅，保证正文与次要文字可读对比度 */
+  --ink: #5a5458;
+  --ink-read: #6b6468;
+  --ink-soft: #736c70;
+  --ink-faint: #8a8387;
+  --ink-2: var(--ink-soft);
+  --ink-3: var(--ink-faint);
+
+  /* 浅蓝 */
+  --blue-50: #f6fafe;
+  --blue-100: #eaf4fc;
+  --blue-200: #d9ecfa;
+  --blue-300: #c1dff6;
+  --blue-400: #a8d2f3;
+  --blue-500: #8cc2ee;
+
+  /* 浅粉 */
+  --pink-50: #fef7fa;
+  --pink-100: #fdeef3;
+  --pink-200: #fadbe5;
+  --pink-300: #f6c3d4;
+  --pink-400: #f6b3c8;
+  --pink-500: #f0a0ba;
+
+  /* 语义映射（浅蓝=正常/成功，浅粉=提醒/错误/危险） */
+  --good: var(--blue-500);
+  --good-bg: var(--blue-100);
+  --warn: var(--pink-400);
+  --warn-bg: var(--pink-50);
+  --bad: var(--pink-500);
+  --bad-bg: var(--pink-100);
+  --bad-ink: #a34c6b;
+  --muted-bg: var(--chip);
+
+  /* 毛玻璃、遮罩与柔光阴影 */
+  --glass: rgba(255, 255, 255, .93);
+  --glass-hi: rgba(255, 255, 255, .86);
+  --frost: rgba(255, 255, 255, .88);
+  --scrim: rgba(90, 84, 88, .18);
+  --scrim-strong: rgba(90, 84, 88, .28);
+  --shine: rgba(255, 255, 255, .75);
+  --shadow-1: 0 1px 2px rgba(150, 130, 140, .06), 0 8px 24px rgba(150, 130, 140, .08);
+  --shadow-2: 0 2px 6px rgba(150, 130, 140, .08), 0 18px 44px rgba(150, 130, 140, .14);
+  --shadow-press: 0 1px 3px rgba(150, 130, 140, .14);
+  --shadow-btn: 0 3px 0 var(--blue-400);
+  --shadow-btn-active: 0 1px 0 var(--blue-400);
+  --shadow-card: 0 0 0 1px var(--line), var(--shadow-1);
+  --shadow-float: 0 0 0 1px var(--line), var(--shadow-2);
+  --ring: 0 0 0 4px var(--blue-100);
+  --ring-focus: var(--ring);
+  --ring-error: 0 0 0 4px var(--pink-100);
+  --hover-rail: color-mix(in srgb, var(--surface-2) 82%, transparent);
+
+  /* 渐变（仅在令牌文件内定义） */
+  --wash-page: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 40%, var(--bg-deep) 100%);
+  --wash-card-glow: radial-gradient(560px 210px at 0% 0%, var(--blue-50), transparent 70%);
+  --wash-avatar: linear-gradient(140deg, var(--blue-100), var(--pink-100));
+  --wash-shimmer: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent);
+  --wash-veil: linear-gradient(180deg, rgba(252, 251, 251, .92) 0%, rgba(252, 251, 251, .76) 44%, rgba(252, 251, 251, .28) 78%, transparent 100%);
+
+  /* 缓动与节奏（与 Baka Mail / ID / Colab 一致，不缩短主题动效） */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.55, 0, .7, .2);
+  --rail-ease: cubic-bezier(.4, 0, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring-soft: linear(0, .0202, .0714, .1431, .2297, .3195, .4099, .4974, .5796, .6549, .7223, .7815, .8341, .8771, .9129, .9421, .9654, .9836, .9974, 1.0078, 1.0147, 1.0192, 1.0218, 1.0228, 1.0227, 1.0218, 1.0202, 1.0184, 1.0164, 1.0143, 1.0123, 1.0103, 1.0086, 1.0069, 1.0055, 1.0042, 1.0032, 1.0023, 1.0016, 1.001, 1.0005, 1.0002, .9999, .9997, 1);
+  --orb-ease: linear(0 0%, 0 .368%, .0167 .368%, .0167 .739%, .0333 .739%, .0333 1.112%, .05 1.112%, .05 1.489%, .0667 1.489%, .0667 1.868%, .0833 1.868%, .0833 2.252%, .1 2.252%, .1 2.638%, .1167 2.638%, .1167 3.028%, .1333 3.028%, .1333 3.422%, .15 3.422%, .15 3.82%, .1667 3.82%, .1667 4.222%, .1833 4.222%, .1833 4.629%, .2 4.629%, .2 5.041%, .2167 5.041%, .2167 5.457%, .2333 5.457%, .2333 5.879%, .25 5.879%, .25 6.306%, .2667 6.306%, .2667 6.739%, .2833 6.739%, .2833 7.178%, .3 7.178%, .3 7.624%, .3167 7.624%, .3167 8.077%, .3333 8.077%, .3333 8.538%, .35 8.538%, .35 9.006%, .3667 9.006%, .3667 9.482%, .3833 9.482%, .3833 9.968%, .4 9.968%, .4 10.463%, .4167 10.463%, .4167 10.968%, .4333 10.968%, .4333 11.483%, .45 11.483%, .45 12.011%, .4667 12.011%, .4667 12.551%, .4833 12.551%, .4833 13.104%, .5 13.104%, .5 13.671%, .5167 13.671%, .5167 14.254%, .5333 14.254%, .5333 14.853%, .55 14.853%, .55 15.471%, .5667 15.471%, .5667 16.108%, .5833 16.108%, .5833 16.766%, .6 16.766%, .6 17.447%, .6167 17.447%, .6167 18.154%, .6333 18.154%, .6333 18.888%, .65 18.888%, .65 19.654%, .6667 19.654%, .6667 20.453%, .6833 20.453%, .6833 21.29%, .7 21.29%, .7 22.169%, .7167 22.169%, .7167 23.095%, .7333 23.095%, .7333 24.075%, .75 24.075%, .75 25.116%, .7667 25.116%, .7667 26.226%, .7833 26.226%, .7833 27.417%, .8 27.417%, .8 28.702%, .8167 28.702%, .8167 30.1%, .8333 30.1%, .8333 31.631%, .85 31.631%, .85 33.328%, .8667 33.328%, .8667 35.23%, .8833 35.23%, .8833 37.398%, .9 37.398%, .9 39.921%, .9167 39.921%, .9167 42.943%, .9333 42.943%, .9333 46.725%, .95 46.725%, .95 51.812%, .9667 51.812%, .9667 59.777%, .9833 59.777%, .9833 100%, 1 100%);
+  --t-fast: 200ms;
+  --t-std: 320ms;
+  --t-slow: 560ms;
+  --t-soft: 700ms;
+  --t-enter: 900ms;
+
+  /* 间距与圆角 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 28px;
+  --space-8: 40px;
+  --radius-xs: 7px;
+  --radius-sm: 10px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-panel: 26px;
+  --radius-pill: 999px;
+  --r-xs: var(--radius-xs);
+  --r-s: var(--radius-sm);
+  --r-m: var(--radius-control);
+  --r-l: var(--radius-card);
+  --r-xl: var(--radius-panel);
+  --r-pill: var(--radius-pill);
+
+  /* 字体 */
+  --font: system-ui, -apple-system, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-sans: var(--font);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
